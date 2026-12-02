@@ -281,31 +281,30 @@ export default function FlyingBird3D() {
       const rightX = vw < 640 ? vw * 0.82 : vw * 0.85;
       const heroRightX = vw < 768 ? vw * 0.78 : vw * 0.76;
 
-      // Check if user has reached the Footer perch
+      // Check how close the Footer perch is so the glide from Quote Form -> Footer is completely seamless
       const perchEl = document.getElementById("bird-perch");
       const perchRect = perchEl ? perchEl.getBoundingClientRect() : null;
-      const nearBottom = window.scrollY + vh >= docHeight - 180;
-      const headingToPerch =
-        perchRect !== null &&
-        perchRect.top < vh - 10 &&
-        perchRect.bottom > 0 &&
-        (nearBottom || progress > 0.92);
+      const perchX = perchRect
+        ? perchRect.left + perchRect.width / 2
+        : rightX;
+      const perchY = perchRect
+        ? perchRect.top + perchRect.height / 2 - 6
+        : vh * 0.72;
 
-      let targetX = heroRightX;
-      let targetY = Math.min(vh * 0.32, 270);
-      let isPerched = false;
+      // Smooth 0 -> 1 blend as the footer perch enters the viewport (starts gently early)
+      const landingBlend =
+        perchRect !== null && progress > 0.82
+          ? smoothstep(vh + 120, vh - 90, perchRect.top)
+          : 0;
 
-      if (headingToPerch && perchRect) {
-        // Land right onto the empty spot below the footer divider line and stand there
-        targetX = perchRect.left + perchRect.width / 2;
-        targetY = perchRect.top + perchRect.height / 2 - 6;
-        const dist = Math.hypot(targetX - curX, targetY - curY);
-        isPerched = dist < 14;
-      } else if (smoothScrollY < 90) {
+      let flightX = heroRightX;
+      let flightY = Math.min(vh * 0.32, 270);
+
+      if (smoothScrollY < 90) {
         // Gentle slow hover on the right side of the Hero
-        targetX =
+        flightX =
           heroRightX + (prefersReduced ? 0 : Math.cos(elapsed * 0.75) * 14);
-        targetY =
+        flightY =
           Math.min(vh * 0.32, 270) +
           (prefersReduced ? 0 : Math.sin(elapsed * 1.45) * 9);
       } else if (measuredPoints.length >= 2) {
@@ -325,27 +324,36 @@ export default function FlyingBird3D() {
           segIdx === 0 ? heroRightX : a.side === "right" ? rightX : leftX;
         const bx = b.side === "right" ? rightX : leftX;
 
-        targetX = lerp(ax, bx, t);
-        targetY =
+        flightX = lerp(ax, bx, t);
+        flightY =
           vh * (0.34 + Math.sin(t * Math.PI) * 0.07 + progress * 0.16) +
           (prefersReduced ? 0 : Math.sin(elapsed * 1.7) * 8);
       }
 
+      // Smoothly blend the normal flight path into the Footer perch target
+      const targetX = lerp(flightX, perchX, landingBlend);
+      const targetY = lerp(flightY, perchY, landingBlend);
+
+      const distToPerch = Math.hypot(perchX - curX, perchY - curY);
+      const isPerched = landingBlend > 0.96 && distToPerch < 12;
+
       const prevX = curX;
       const prevY = curY;
 
-      if (headingToPerch) {
-        // Crisp, direct descent onto the footer perch so it locks cleanly onto the branch
-        guideX = damp(guideX, targetX, 6.5, dt);
-        guideY = damp(guideY, targetY, 6.5, dt);
-        curX = damp(curX, targetX, isPerched ? 14 : 4.8, dt);
-        curY = damp(curY, targetY, isPerched ? 14 : 4.8, dt);
+      if (isPerched) {
+        // Once gently settled, stay locked smoothly to the footer corner
+        guideX = damp(guideX, targetX, 8, dt);
+        guideY = damp(guideY, targetY, 8, dt);
+        curX = damp(curX, targetX, 10, dt);
+        curY = damp(curY, targetY, 10, dt);
       } else {
-        // Two-stage low-pass damping for silky, slow, unhurried flight
-        guideX = damp(guideX, targetX, 2.8, dt);
-        guideY = damp(guideY, targetY, 2.8, dt);
-        curX = damp(curX, guideX, 3.2, dt);
-        curY = damp(curY, guideY, 3.2, dt);
+        // Slow, unhurried two-stage gliding (even gentler during final descent to footer)
+        const guideLambda = lerp(2.6, 1.9, landingBlend);
+        const curLambda = lerp(3.0, 2.2, landingBlend);
+        guideX = damp(guideX, targetX, guideLambda, dt);
+        guideY = damp(guideY, targetY, guideLambda, dt);
+        curX = damp(curX, guideX, curLambda, dt);
+        curY = damp(curY, guideY, curLambda, dt);
       }
 
       const vx = (curX - prevX) / Math.max(dt, 0.001); // px/sec
@@ -385,14 +393,15 @@ export default function FlyingBird3D() {
           ? 0
           : Math.sin(elapsed * 3.0) * 0.045;
 
-      // Gentle, unhurried wingbeats while flying; settle smoothly to rest when perched
+      // Gentle, unhurried wingbeats while flying; gradually slow down as approaching perch
       if (flapAction) {
-        const targetTimeScale = isPerched
-          ? 0
-          : prefersReduced
-            ? 0.2
-            : clamp(0.75 + speed * 0.0008, 0.75, 1.18);
-        currentTimeScale = damp(currentTimeScale, targetTimeScale, 4.5, dt);
+        const approachFactor =
+          landingBlend > 0.5 ? smoothstep(10, 95, distToPerch) : 1;
+        const baseFlap = prefersReduced
+          ? 0.2
+          : clamp(0.72 + speed * 0.0007, 0.72, 1.12);
+        const targetTimeScale = isPerched ? 0 : baseFlap * approachFactor;
+        currentTimeScale = damp(currentTimeScale, targetTimeScale, 3.2, dt);
         flapAction.timeScale = currentTimeScale < 0.02 ? 0 : currentTimeScale;
       }
 
