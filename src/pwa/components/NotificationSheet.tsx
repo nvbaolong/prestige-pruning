@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { usePwa } from "../context";
 import { AppNotification } from "../types";
 
 export function NotificationSheet() {
+  const router = useRouter();
   const {
     notifDrawerOpen,
     setNotifDrawerOpen,
@@ -31,6 +33,9 @@ export function NotificationSheet() {
     markNotificationRead(n.id);
     setActiveTab(n.targetTab);
     setNotifDrawerOpen(false);
+    if (n.detailHref) {
+      router.push(n.detailHref);
+    }
   };
 
   return (

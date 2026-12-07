@@ -1,14 +1,11 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { formatLocalISO } from "../data";
 import { usePwa } from "../context";
-import {
-  AgendaItem,
-  AgendaItemKind,
-  BusinessOperationalMode,
-} from "../types";
+import { AgendaItemKind, BusinessOperationalMode } from "../types";
 
 const WEEKDAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -74,7 +71,6 @@ export function HomeView() {
     setOperationalMode,
     agenda,
     toggleAgendaStatus,
-    setAgendaItemStatus,
     addAgendaItem,
     getBusinessById,
     getWorkspaceCounts,
@@ -82,7 +78,6 @@ export function HomeView() {
 
   const [monthExpanded, setMonthExpanded] = useState(false);
   const [kindFilter, setKindFilter] = useState<"all" | AgendaItemKind>("all");
-  const [activeItem, setActiveItem] = useState<AgendaItem | null>(null);
   const [addingModal, setAddingModal] = useState(false);
 
   const [newKind, setNewKind] = useState<AgendaItemKind>("task");
@@ -229,7 +224,6 @@ export function HomeView() {
           </button>
         </div>
 
-        {/* Business State Filter Pills */}
         <div className="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {MODE_LABELS.map((m) => {
             const active = operationalMode === m.id;
@@ -239,7 +233,9 @@ export function HomeView() {
                 type="button"
                 onClick={() => setOperationalMode(m.id)}
                 className={`shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition ${
-                  active ? "shadow-xs" : "bg-white/65 text-[var(--ink)]/75 hover:bg-white"
+                  active
+                    ? "shadow-xs"
+                    : "bg-white/65 text-[var(--ink)]/75 hover:bg-white"
                 }`}
                 style={
                   active
@@ -460,7 +456,7 @@ export function HomeView() {
         })}
       </div>
 
-      {/* Minimal Daily List (Tasks, Jobs, Meetings, Emails) */}
+      {/* Daily List — Each card links to dedicated detail page /app/item/[id] */}
       <section className="space-y-2">
         {filteredDayItems.length === 0 ? (
           <div className="rounded-[22px] bg-white p-6 text-center border border-black/[0.04]">
@@ -505,14 +501,9 @@ export function HomeView() {
                     )}
                   </button>
 
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => setActiveItem(item)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") setActiveItem(item);
-                    }}
-                    className="min-w-0 flex-1 cursor-pointer"
+                  <Link
+                    href={`/app/item/${item.id}`}
+                    className="min-w-0 flex-1 block"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 min-w-0">
@@ -551,133 +542,13 @@ export function HomeView() {
                     >
                       {item.title}
                     </p>
-                  </div>
+                  </Link>
                 </div>
               </motion.div>
             );
           })
         )}
       </section>
-
-      {/* Detail Bottom Sheet (Light Mode) */}
-      <AnimatePresence>
-        {activeItem && (
-          <div className="fixed inset-0 z-50 flex items-end justify-center">
-            <motion.button
-              type="button"
-              aria-label="Close detail"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setActiveItem(null)}
-              className="fixed inset-0 bg-black/25 backdrop-blur-[2px]"
-            />
-            <motion.div
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ type: "spring", damping: 28, stiffness: 320 }}
-              className="relative z-10 w-full max-w-[460px] rounded-t-[32px] bg-white p-6 shadow-2xl space-y-4"
-              style={{
-                paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
-              }}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <span
-                    className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase"
-                    style={{
-                      backgroundColor: getBusinessById(activeItem.businessId)
-                        .theme.soft,
-                      color: getBusinessById(activeItem.businessId).theme
-                        .badgeText,
-                    }}
-                  >
-                    {getBusinessById(activeItem.businessId).name} ·{" "}
-                    {activeItem.kind}
-                  </span>
-                  <h3 className="font-outfit text-lg font-semibold text-[var(--ink)] mt-1.5">
-                    {activeItem.title}
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveItem(null)}
-                  className="w-8 h-8 rounded-full bg-[#f4f3ed] flex items-center justify-center text-[var(--slate)]"
-                >
-                  ×
-                </button>
-              </div>
-
-              <div className="rounded-2xl bg-[#f7f6f1] p-3.5 space-y-1.5 text-xs text-[var(--ink)]">
-                <div className="flex justify-between">
-                  <span className="text-[var(--slate)]">Time</span>
-                  <span className="font-semibold">
-                    {activeItem.time}
-                    {activeItem.endTime ? ` – ${activeItem.endTime}` : ""}
-                  </span>
-                </div>
-                {activeItem.clientName && (
-                  <div className="flex justify-between">
-                    <span className="text-[var(--slate)]">Client</span>
-                    <span className="font-semibold">
-                      {activeItem.clientName}
-                    </span>
-                  </div>
-                )}
-                {activeItem.location && (
-                  <div className="flex justify-between">
-                    <span className="text-[var(--slate)]">Location</span>
-                    <span className="font-semibold text-right">
-                      {activeItem.location}
-                    </span>
-                  </div>
-                )}
-                {activeItem.valueLabel && (
-                  <div className="flex justify-between">
-                    <span className="text-[var(--slate)]">Value</span>
-                    <span className="font-bold">{activeItem.valueLabel}</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="grid grid-cols-3 gap-2">
-                {(["pending", "in_progress", "done"] as const).map((st) => {
-                  const current =
-                    agenda.find((a) => a.id === activeItem.id)?.status ||
-                    activeItem.status;
-                  const selected = current === st;
-                  return (
-                    <button
-                      key={st}
-                      type="button"
-                      onClick={() => {
-                        setAgendaItemStatus(activeItem.id, st);
-                        setActiveItem({ ...activeItem, status: st });
-                      }}
-                      className={`py-2.5 rounded-full text-xs font-semibold capitalize border transition ${
-                        selected
-                          ? "border-transparent shadow-xs"
-                          : "border-black/10 text-[var(--slate)]"
-                      }`}
-                      style={
-                        selected
-                          ? {
-                              backgroundColor: activeWorkspace.theme.accent,
-                              color: activeWorkspace.theme.onAccent,
-                            }
-                          : undefined
-                      }
-                    >
-                      {st.replace("_", " ")}
-                    </button>
-                  );
-                })}
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
 
       {/* Quick Add Modal */}
       <AnimatePresence>

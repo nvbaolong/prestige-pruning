@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { usePwa } from "../context";
 import {
   StaffMember,
   TicketCategory,
-  TicketItem,
   TicketPriority,
   TicketStatus,
 } from "../types";
@@ -27,23 +27,17 @@ export function TeamTicketsView() {
     activeBusinessId,
     activeWorkspace,
     staff,
-    updateStaffStatus,
     addStaffMember,
     tickets,
     addTicket,
-    updateTicketStatus,
-    addTicketComment,
     getBusinessById,
   } = usePwa();
 
   const [section, setSection] = useState<"tickets" | "staff">("tickets");
   const [ticketFilter, setTicketFilter] = useState<"all" | TicketStatus>("all");
-  const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
-  const [selectedStaff, setSelectedStaff] = useState<StaffMember | null>(null);
 
   const [newTicketOpen, setNewTicketOpen] = useState(false);
   const [newStaffOpen, setNewStaffOpen] = useState(false);
-  const [commentInput, setCommentInput] = useState("");
 
   const [tTitle, setTTitle] = useState("");
   const [tDesc, setTDesc] = useState("");
@@ -79,11 +73,6 @@ export function TeamTicketsView() {
       (t) => ticketFilter === "all" || t.status === ticketFilter
     );
   }, [workspaceTickets, ticketFilter]);
-
-  const activeTicket: TicketItem | null = useMemo(
-    () => tickets.find((t) => t.id === selectedTicketId) || null,
-    [tickets, selectedTicketId]
-  );
 
   const openTicketCount = workspaceTickets.filter(
     (t) => t.status !== "resolved"
@@ -209,7 +198,6 @@ export function TeamTicketsView() {
 
       {section === "tickets" ? (
         <>
-          {/* Ticket Status Filter */}
           <div className="rounded-full bg-white p-1 border border-black/[0.05] flex items-center gap-1">
             {(
               [
@@ -243,18 +231,17 @@ export function TeamTicketsView() {
             })}
           </div>
 
-          {/* Minimal Ticket Cards (no description preview clutter) */}
+          {/* Ticket Cards — Navigate to dedicated page /app/team/tickets/[id] */}
           <section className="space-y-2">
             {filteredTickets.map((tck) => {
               const biz = getBusinessById(tck.businessId);
               const assignee = staff.find((s) => s.id === tck.assigneeId);
 
               return (
-                <button
+                <Link
                   key={tck.id}
-                  type="button"
-                  onClick={() => setSelectedTicketId(tck.id)}
-                  className={`w-full text-left rounded-[22px] p-3.5 border transition ${
+                  href={`/app/team/tickets/${tck.id}`}
+                  className={`block w-full text-left rounded-[22px] p-3.5 border transition ${
                     tck.status === "resolved"
                       ? "bg-white/65 border-black/[0.03] opacity-70"
                       : "bg-white border-black/[0.04] shadow-[0_4px_18px_rgba(20,39,28,0.035)]"
@@ -297,25 +284,21 @@ export function TeamTicketsView() {
                     <span>{assignee?.name || "Unassigned"}</span>
                     <span>{tck.createdAt}</span>
                   </div>
-                </button>
+                </Link>
               );
             })}
           </section>
         </>
       ) : (
+        /* Staff Cards — Navigate to dedicated page /app/team/staff/[id] */
         <section className="space-y-2.5">
           {filteredStaff.map((member) => {
             const stMeta = STAFF_STATUS_META[member.status];
             return (
-              <div
+              <Link
                 key={member.id}
-                onClick={() => setSelectedStaff(member)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") setSelectedStaff(member);
-                }}
-                className="rounded-[24px] bg-white p-4 border border-black/[0.04] shadow-[0_6px_20px_rgba(20,39,28,0.035)] flex items-center justify-between gap-3 cursor-pointer hover:border-black/10 transition"
+                href={`/app/team/staff/${member.id}`}
+                className="rounded-[24px] bg-white p-4 border border-black/[0.04] shadow-[0_6px_20px_rgba(20,39,28,0.035)] flex items-center justify-between gap-3 hover:border-black/10 transition"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span
@@ -344,268 +327,22 @@ export function TeamTicketsView() {
                   </div>
                 </div>
 
-                <a
-                  href={`tel:${member.phone.replace(/\s+/g, "")}`}
-                  onClick={(e) => e.stopPropagation()}
-                  className="px-3 py-1.5 rounded-full text-xs font-semibold shrink-0"
-                  style={{
-                    backgroundColor: activeWorkspace.theme.soft,
-                    color: activeWorkspace.theme.badgeText,
-                  }}
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="text-[var(--slate)] shrink-0"
                 >
-                  Call
-                </a>
-              </div>
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </Link>
             );
           })}
         </section>
       )}
-
-      {/* Ticket Detail Sheet (Light Mode) */}
-      <AnimatePresence>
-        {activeTicket && (
-          <div className="fixed inset-0 z-50 flex items-end justify-center">
-            <motion.button
-              type="button"
-              aria-label="Close ticket"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSelectedTicketId(null)}
-              className="fixed inset-0 bg-black/25 backdrop-blur-[2px]"
-            />
-            <motion.div
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ type: "spring", damping: 28, stiffness: 320 }}
-              className="relative z-10 w-full max-w-[460px] max-h-[85dvh] overflow-y-auto rounded-t-[32px] bg-white p-6 shadow-2xl space-y-4"
-              style={{
-                paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
-              }}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="text-xs font-bold text-[var(--slate)]">
-                    {activeTicket.code}
-                  </span>
-                  <h3 className="font-outfit text-lg font-semibold text-[var(--ink)] mt-0.5">
-                    {activeTicket.title}
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedTicketId(null)}
-                  className="w-8 h-8 rounded-full bg-[#f4f3ed] flex items-center justify-center"
-                >
-                  ×
-                </button>
-              </div>
-
-              {activeTicket.description && (
-                <p className="text-xs text-[var(--slate)] leading-relaxed rounded-2xl bg-[#f7f6f1] p-3.5">
-                  {activeTicket.description}
-                </p>
-              )}
-
-              <div className="grid grid-cols-3 gap-2">
-                {(["open", "in_progress", "resolved"] as const).map((st) => {
-                  const active = activeTicket.status === st;
-                  return (
-                    <button
-                      key={st}
-                      type="button"
-                      onClick={() => updateTicketStatus(activeTicket.id, st)}
-                      className={`py-2 rounded-full text-xs font-semibold capitalize border transition ${
-                        active
-                          ? "border-transparent shadow-xs"
-                          : "border-black/10 text-[var(--slate)]"
-                      }`}
-                      style={
-                        active
-                          ? {
-                              backgroundColor: activeWorkspace.theme.accent,
-                              color: activeWorkspace.theme.onAccent,
-                            }
-                          : undefined
-                      }
-                    >
-                      {st.replace("_", " ")}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="space-y-2">
-                {activeTicket.comments.map((cm) => (
-                  <div
-                    key={cm.id}
-                    className="rounded-2xl bg-[#f7f6f1] p-3 text-xs"
-                  >
-                    <div className="flex justify-between text-[10.5px] text-[var(--slate)] mb-1">
-                      <span className="font-semibold text-[var(--ink)]">
-                        {cm.author}
-                      </span>
-                      <span>{cm.time}</span>
-                    </div>
-                    <p className="text-[var(--ink)]">{cm.text}</p>
-                  </div>
-                ))}
-
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!commentInput.trim()) return;
-                    addTicketComment(activeTicket.id, "Admin", commentInput);
-                    setCommentInput("");
-                  }}
-                  className="flex items-center gap-2 pt-1"
-                >
-                  <input
-                    type="text"
-                    value={commentInput}
-                    onChange={(e) => setCommentInput(e.target.value)}
-                    placeholder="Add note..."
-                    className="flex-1 rounded-full bg-[#f6f5f0] px-4 py-2 text-xs text-[var(--ink)] focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    className="px-4 py-2 rounded-full text-xs font-semibold"
-                    style={{
-                      backgroundColor: activeWorkspace.theme.accent,
-                      color: activeWorkspace.theme.onAccent,
-                    }}
-                  >
-                    Post
-                  </button>
-                </form>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* Staff Detail Sheet (Light Mode) */}
-      <AnimatePresence>
-        {selectedStaff && (
-          <div className="fixed inset-0 z-50 flex items-end justify-center">
-            <motion.button
-              type="button"
-              aria-label="Close staff modal"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSelectedStaff(null)}
-              className="fixed inset-0 bg-black/25 backdrop-blur-[2px]"
-            />
-            <motion.div
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ type: "spring", damping: 28, stiffness: 320 }}
-              className="relative z-10 w-full max-w-[460px] rounded-t-[32px] bg-white p-6 shadow-2xl space-y-4"
-              style={{
-                paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
-              }}
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <span
-                    className="w-11 h-11 rounded-2xl font-outfit font-bold text-sm flex items-center justify-center"
-                    style={{
-                      backgroundColor: activeWorkspace.theme.soft,
-                      color: activeWorkspace.theme.badgeText,
-                    }}
-                  >
-                    {selectedStaff.initials}
-                  </span>
-                  <div>
-                    <h3 className="font-outfit text-lg font-semibold text-[var(--ink)]">
-                      {selectedStaff.name}
-                    </h3>
-                    <p className="text-xs text-[var(--slate)]">
-                      {selectedStaff.role}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedStaff(null)}
-                  className="w-8 h-8 rounded-full bg-[#f4f3ed] flex items-center justify-center"
-                >
-                  ×
-                </button>
-              </div>
-
-              <div className="rounded-2xl bg-[#f7f6f1] p-3.5 space-y-1.5 text-xs">
-                <div className="flex justify-between">
-                  <span className="text-[var(--slate)]">Phone</span>
-                  <span className="font-semibold">{selectedStaff.phone}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[var(--slate)]">Location</span>
-                  <span className="font-semibold">
-                    {selectedStaff.currentLocation}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[var(--slate)]">Vehicle</span>
-                  <span className="font-semibold">
-                    {selectedStaff.vehicleLabel}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5">
-                {selectedStaff.certifications.map((cert) => (
-                  <span
-                    key={cert}
-                    className="px-2.5 py-1 rounded-full bg-[#f4f3ed] text-xs font-medium text-[var(--ink)]"
-                  >
-                    {cert}
-                  </span>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                {(
-                  ["on_site", "in_transit", "available", "off_duty"] as const
-                ).map((st) => {
-                  const live =
-                    staff.find((s) => s.id === selectedStaff.id)?.status ||
-                    selectedStaff.status;
-                  const active = live === st;
-                  return (
-                    <button
-                      key={st}
-                      type="button"
-                      onClick={() => {
-                        updateStaffStatus(selectedStaff.id, st);
-                        setSelectedStaff({ ...selectedStaff, status: st });
-                      }}
-                      className={`py-2.5 rounded-full text-xs font-semibold border transition ${
-                        active
-                          ? "border-transparent shadow-xs"
-                          : "border-black/10 text-[var(--slate)]"
-                      }`}
-                      style={
-                        active
-                          ? {
-                              backgroundColor: activeWorkspace.theme.accent,
-                              color: activeWorkspace.theme.onAccent,
-                            }
-                          : undefined
-                      }
-                    >
-                      {STAFF_STATUS_META[st].label}
-                    </button>
-                  );
-                })}
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
 
       {/* New Ticket Modal */}
       <AnimatePresence>

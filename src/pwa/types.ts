@@ -233,5 +233,6 @@ export interface AppNotification {
   timeLabel: string;
   unread: boolean;
   targetTab: PwaTab;
+  detailHref?: string;
   kind: "quote" | "sync" | "contract" | "ticket" | "task";
 }

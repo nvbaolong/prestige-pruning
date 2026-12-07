@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { formatLocalISO } from "../data";
 import { usePwa } from "../context";
-import { CalendarEventItem, CalendarSyncSource } from "../types";
+import { CalendarSyncSource } from "../types";
 
 const SOURCE_LABELS: Record<CalendarSyncSource, string> = {
   accepted_job: "Booked Job",
@@ -28,7 +29,6 @@ export function CalendarView() {
     setSelectedDateISO,
     calendarEvents,
     addCalendarEvent,
-    updateCalendarEventStatus,
     getBusinessById,
   } = usePwa();
 
@@ -36,9 +36,6 @@ export function CalendarView() {
     "all"
   );
   const [viewScope, setViewScope] = useState<"day" | "upcoming">("upcoming");
-  const [selectedEvent, setSelectedEvent] = useState<CalendarEventItem | null>(
-    null
-  );
   const [newJobOpen, setNewJobOpen] = useState(false);
 
   const [jobTitle, setJobTitle] = useState("");
@@ -112,7 +109,7 @@ export function CalendarView() {
 
   return (
     <div className="space-y-3.5">
-      {/* Clean Light-Mode Header & Source Filter */}
+      {/* Header & Source Filter */}
       <section className="rounded-[24px] bg-white p-3.5 shadow-[0_6px_22px_rgba(20,39,28,0.04)] border border-black/[0.04] space-y-3">
         <div className="flex items-center justify-between gap-2 px-0.5">
           <h1 className="font-outfit text-lg font-semibold text-[var(--ink)]">
@@ -253,7 +250,7 @@ export function CalendarView() {
         </div>
       </section>
 
-      {/* Clean Minimal Job Cards */}
+      {/* Job Cards — Navigate to /app/calendar/[id] */}
       <section className="space-y-2.5">
         {displayedEvents.length === 0 ? (
           <div className="rounded-[22px] bg-white p-6 text-center border border-black/[0.04]">
@@ -265,11 +262,10 @@ export function CalendarView() {
           displayedEvents.map((ev) => {
             const biz = getBusinessById(ev.businessId);
             return (
-              <button
+              <Link
                 key={ev.id}
-                type="button"
-                onClick={() => setSelectedEvent(ev)}
-                className="w-full text-left rounded-[24px] bg-white p-4 shadow-[0_6px_20px_rgba(20,39,28,0.035)] border border-black/[0.04] hover:border-black/10 transition space-y-2.5"
+                href={`/app/calendar/${ev.id}`}
+                className="block w-full text-left rounded-[24px] bg-white p-4 shadow-[0_6px_20px_rgba(20,39,28,0.035)] border border-black/[0.04] hover:border-black/10 transition space-y-2.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
@@ -321,129 +317,11 @@ export function CalendarView() {
                     </span>
                   )}
                 </div>
-              </button>
+              </Link>
             );
           })
         )}
       </section>
-
-      {/* Job Detail Bottom Sheet (Light Mode) */}
-      <AnimatePresence>
-        {selectedEvent && (
-          <div className="fixed inset-0 z-50 flex items-end justify-center">
-            <motion.button
-              type="button"
-              aria-label="Close job detail"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSelectedEvent(null)}
-              className="fixed inset-0 bg-black/25 backdrop-blur-[2px]"
-            />
-            <motion.div
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ type: "spring", damping: 28, stiffness: 320 }}
-              className="relative z-10 w-full max-w-[460px] rounded-t-[32px] bg-white p-6 shadow-2xl space-y-4"
-              style={{
-                paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
-              }}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--slate)]">
-                    {SOURCE_LABELS[selectedEvent.source]} ·{" "}
-                    {selectedEvent.dateISO}
-                  </span>
-                  <h3 className="font-outfit text-lg font-semibold text-[var(--ink)] mt-1">
-                    {selectedEvent.title}
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedEvent(null)}
-                  className="w-8 h-8 rounded-full bg-[#f4f3ed] flex items-center justify-center"
-                >
-                  ×
-                </button>
-              </div>
-
-              <div className="rounded-2xl bg-[#f7f6f1] p-3.5 space-y-1.5 text-xs">
-                <div className="flex justify-between">
-                  <span className="text-[var(--slate)]">Time</span>
-                  <span className="font-semibold">
-                    {selectedEvent.startTime} – {selectedEvent.endTime}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[var(--slate)]">Client</span>
-                  <span className="font-semibold">
-                    {selectedEvent.clientName}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[var(--slate)]">Address</span>
-                  <span className="font-semibold">
-                    {selectedEvent.address}, {selectedEvent.suburb}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[var(--slate)]">Crew</span>
-                  <span className="font-semibold">
-                    {selectedEvent.crewNames.join(", ")}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5">
-                {selectedEvent.equipment.map((eq) => (
-                  <span
-                    key={eq}
-                    className="px-2.5 py-1 rounded-full bg-[#f4f3ed] text-xs font-medium text-[var(--ink)]"
-                  >
-                    {eq}
-                  </span>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-3 gap-2">
-                {(["confirmed", "on_site", "completed"] as const).map((st) => {
-                  const liveStatus =
-                    calendarEvents.find((e) => e.id === selectedEvent.id)
-                      ?.status || selectedEvent.status;
-                  const active = liveStatus === st;
-                  return (
-                    <button
-                      key={st}
-                      type="button"
-                      onClick={() => {
-                        updateCalendarEventStatus(selectedEvent.id, st);
-                        setSelectedEvent({ ...selectedEvent, status: st });
-                      }}
-                      className={`py-2.5 rounded-full text-xs font-semibold capitalize border transition ${
-                        active
-                          ? "border-transparent shadow-xs"
-                          : "border-black/10 text-[var(--slate)]"
-                      }`}
-                      style={
-                        active
-                          ? {
-                              backgroundColor: activeWorkspace.theme.accent,
-                              color: activeWorkspace.theme.onAccent,
-                            }
-                          : undefined
-                      }
-                    >
-                      {st.replace("_", " ")}
-                    </button>
-                  );
-                })}
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
 
       {/* New Job Modal */}
       <AnimatePresence>

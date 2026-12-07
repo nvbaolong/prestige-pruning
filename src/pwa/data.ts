@@ -1082,6 +1082,7 @@ export function buildInitialData(anchor: Date) {
       timeLabel: "14m ago",
       unread: true,
       targetTab: "inbox",
+      detailHref: "/app/inbox/inb-1",
       kind: "quote",
     },
     {
@@ -1092,6 +1093,7 @@ export function buildInitialData(anchor: Date) {
       timeLabel: "42m ago",
       unread: true,
       targetTab: "contracts",
+      detailHref: "/app/contracts/ctr-2",
       kind: "contract",
     },
     {
@@ -1102,6 +1104,7 @@ export function buildInitialData(anchor: Date) {
       timeLabel: "1h ago",
       unread: true,
       targetTab: "calendar",
+      detailHref: "/app/calendar/cal-3",
       kind: "sync",
     },
     {
@@ -1112,6 +1115,7 @@ export function buildInitialData(anchor: Date) {
       timeLabel: "1h ago",
       unread: true,
       targetTab: "team",
+      detailHref: "/app/team/tickets/tck-1",
       kind: "ticket",
     },
     {
@@ -1122,6 +1126,7 @@ export function buildInitialData(anchor: Date) {
       timeLabel: "Yesterday",
       unread: false,
       targetTab: "inbox",
+      detailHref: "/app/inbox/inb-5",
       kind: "task",
     },
   ];

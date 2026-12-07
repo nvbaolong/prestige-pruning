@@ -2,7 +2,7 @@
 
 import React from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { PwaProvider, usePwa } from "./context";
+import { usePwa } from "./context";
 import { PwaShell } from "./components/PwaShell";
 import { HomeView } from "./views/HomeView";
 import { InboxView } from "./views/InboxView";
@@ -34,10 +34,8 @@ function PwaTabContent() {
 
 export function PwaApp() {
   return (
-    <PwaProvider>
-      <PwaShell>
-        <PwaTabContent />
-      </PwaShell>
-    </PwaProvider>
+    <PwaShell>
+      <PwaTabContent />
+    </PwaShell>
   );
 }

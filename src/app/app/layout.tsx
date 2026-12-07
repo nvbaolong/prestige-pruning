@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { PwaProvider } from "@/pwa/context";
 
 export const metadata: Metadata = {
   title: "Prestige Hub — Multi-Business Workspace PWA",
@@ -33,5 +34,5 @@ export default function PwaRouteLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return <PwaProvider>{children}</PwaProvider>;
 }
