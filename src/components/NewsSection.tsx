@@ -17,6 +17,7 @@ const BRAND_CONFIG: Record<
     heading: string;
     viewAllHref: string;
     accentText: string;
+    arrowIcon: string;
   }
 > = {
   pruning: {
@@ -24,18 +25,21 @@ const BRAND_CONFIG: Record<
     heading: "Straight advice for Melbourne tree owners.",
     viewAllHref: "/news",
     accentText: "text-[var(--eucalypt)]",
+    arrowIcon: "/assets/icon-arrow-eucalypt.svg",
   },
   "home-trees": {
     eyebrow: "Garden & hedge guides",
     heading: "Tips for sharper hedges and tidy small trees.",
     viewAllHref: "/home-trees/news",
     accentText: "text-[var(--eucalypt)]",
+    arrowIcon: "/assets/home-trees/icon-arrow-eucalypt.svg",
   },
   "arborist-reports": {
     eyebrow: "Permit & report guides",
     heading: "Plain-English guides to Melbourne council permits.",
     viewAllHref: "/arborist-reports/news",
     accentText: "text-[var(--reports-blue)]",
+    arrowIcon: "/assets/arborist-reports/icon-arrow-blue.svg",
   },
 };
 
@@ -115,23 +119,23 @@ export default function NewsSection({ brand }: { brand: BrandKey }) {
           </TactileLink>
         </div>
 
-        {/* Card Carousel with Left / Right circular white navigation buttons centered on both sides */}
+        {/* Card Carousel with compact white circular nav buttons positioned OUTSIDE the cards */}
         <div className="relative w-full">
-          {/* Left Nav Button */}
-          <div className="pointer-events-none absolute -left-2 top-1/2 z-20 -translate-y-1/2 sm:-left-6">
+          {/* Left Nav Button (outside left edge, never overlapping cards on desktop) */}
+          <div className="pointer-events-none absolute -left-3 top-1/2 z-20 -translate-y-1/2 sm:-left-11 lg:-left-[56px]">
             <TactileButton
               onClick={() => scrollByCard(-1)}
               disabled={!canPrev}
-              className="pointer-events-auto inline-flex h-[48px] w-[48px] cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-white text-[var(--ink)] shadow-[0_8px_22px_-6px_rgba(23,32,26,0.24)] transition-all hover:border-[var(--ink)]/35 hover:shadow-[0_10px_26px_-6px_rgba(23,32,26,0.32)] disabled:pointer-events-none disabled:opacity-0"
+              className="pointer-events-auto inline-flex h-[40px] w-[40px] cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-white text-[var(--ink)] shadow-[0_6px_16px_-4px_rgba(23,32,26,0.18)] transition-all hover:border-[var(--ink)]/35 hover:shadow-[0_8px_20px_-4px_rgba(23,32,26,0.26)] disabled:pointer-events-none disabled:opacity-35"
             >
               <span className="sr-only">Previous articles</span>
               <svg
-                width="20"
-                height="20"
+                width="16"
+                height="16"
                 viewBox="0 0 20 20"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.9"
+                strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden="true"
@@ -141,21 +145,21 @@ export default function NewsSection({ brand }: { brand: BrandKey }) {
             </TactileButton>
           </div>
 
-          {/* Right Nav Button */}
-          <div className="pointer-events-none absolute -right-2 top-1/2 z-20 -translate-y-1/2 sm:-right-6">
+          {/* Right Nav Button (outside right edge, never overlapping cards on desktop) */}
+          <div className="pointer-events-none absolute -right-3 top-1/2 z-20 -translate-y-1/2 sm:-right-11 lg:-right-[56px]">
             <TactileButton
               onClick={() => scrollByCard(1)}
               disabled={!canNext}
-              className="pointer-events-auto inline-flex h-[48px] w-[48px] cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-white text-[var(--ink)] shadow-[0_8px_22px_-6px_rgba(23,32,26,0.24)] transition-all hover:border-[var(--ink)]/35 hover:shadow-[0_10px_26px_-6px_rgba(23,32,26,0.32)] disabled:pointer-events-none disabled:opacity-0"
+              className="pointer-events-auto inline-flex h-[40px] w-[40px] cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-white text-[var(--ink)] shadow-[0_6px_16px_-4px_rgba(23,32,26,0.18)] transition-all hover:border-[var(--ink)]/35 hover:shadow-[0_8px_20px_-4px_rgba(23,32,26,0.26)] disabled:pointer-events-none disabled:opacity-35"
             >
               <span className="sr-only">Next articles</span>
               <svg
-                width="20"
-                height="20"
+                width="16"
+                height="16"
                 viewBox="0 0 20 20"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.9"
+                strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden="true"
@@ -176,24 +180,37 @@ export default function NewsSection({ brand }: { brand: BrandKey }) {
                 key={article.slug}
                 href={getArticleHref(brand, article.slug)}
                 data-news-card
-                className="group flex w-[86%] shrink-0 snap-start flex-col overflow-hidden rounded-[16px] bg-[var(--sand-deep)] transition-transform duration-300 sm:w-[calc((100%-24px)/2)] lg:w-[calc((100%-48px)/3)]"
+                className="group flex w-[86%] shrink-0 snap-start flex-col overflow-hidden rounded-[16px] border border-[var(--line)] bg-white transition-colors duration-300 hover:border-[var(--ink)]/25 sm:w-[calc((100%-24px)/2)] lg:w-[calc((100%-48px)/3)]"
               >
-                <div className="relative h-[280px] w-full overflow-hidden">
+                <div className="relative h-[260px] w-full overflow-hidden">
                   <img
                     src={article.image}
                     alt={article.imageAlt}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
                 </div>
-                <div className="flex flex-1 flex-col items-start gap-[10px] px-[28px] pb-[28px] pt-[24px]">
-                  <p
-                    className={`font-dm-sans text-[13px] font-semibold uppercase leading-[18px] tracking-[1.17px] whitespace-pre-wrap ${config.accentText}`}
+                <div className="flex flex-1 flex-col justify-between gap-[18px] px-[28px] pb-[28px] pt-[24px]">
+                  <div className="flex flex-col items-start gap-[10px]">
+                    <p
+                      className={`font-dm-sans text-[13px] font-semibold uppercase leading-[18px] tracking-[1.17px] whitespace-pre-wrap ${config.accentText}`}
+                    >
+                      {`${article.category}  ·  ${article.readTime}`}
+                    </p>
+                    <h3 className="font-dm-sans text-[19px] font-semibold leading-[28px] text-[var(--ink)] transition-colors group-hover:text-[var(--eucalypt)]">
+                      {article.title}
+                    </h3>
+                  </div>
+
+                  <span
+                    className={`inline-flex items-center gap-[8px] font-dm-sans text-[15px] font-semibold leading-[20px] ${config.accentText}`}
                   >
-                    {`${article.category}  ·  ${article.readTime}`}
-                  </p>
-                  <h3 className="font-dm-sans text-[19px] font-semibold leading-[28px] text-[var(--ink)] transition-colors group-hover:text-[var(--eucalypt)]">
-                    {article.title}
-                  </h3>
+                    <span>View more</span>
+                    <img
+                      src={config.arrowIcon}
+                      alt=""
+                      className="h-[16px] w-[16px] shrink-0 transition-transform group-hover:translate-x-1"
+                    />
+                  </span>
                 </div>
               </Link>
             ))}
