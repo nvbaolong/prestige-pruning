@@ -56,18 +56,18 @@ export default function HomeTreesHeader() {
           ))}
         </nav>
 
-        {/* Right Action (no call/phone in header, moved to floating sticky CTA) */}
+        {/* Right Action: Phone icon + number */}
         <div className="hidden items-center lg:flex">
           <TactileLink
-            href="#quote-form"
+            href="tel:0439866225"
             className="inline-flex shrink-0 items-center gap-[10px] rounded-[8px] bg-[var(--hedges-sun)] px-[24px] py-[16px] font-dm-sans text-[16px] font-semibold leading-[20px] text-[var(--forest)] transition-colors hover:brightness-95"
           >
-            <span className="whitespace-nowrap">Get a price</span>
             <img
-              src="/assets/home-trees/icon-arrow-dark.svg"
+              src="/assets/home-trees/icon-phone.svg"
               alt=""
               className="h-[18px] w-[18px] shrink-0"
             />
+            <span className="whitespace-nowrap">0439 866 225</span>
           </TactileLink>
         </div>
 
@@ -119,16 +119,16 @@ export default function HomeTreesHeader() {
           </nav>
           <div className="mt-5 flex flex-col gap-3 border-t border-[var(--line)] pt-5 lg:hidden">
             <TactileLink
-              href="#quote-form"
+              href="tel:0439866225"
               onClick={() => setMobileOpen(false)}
               className="inline-flex items-center justify-center gap-[10px] rounded-[8px] bg-[var(--hedges-sun)] px-[24px] py-[16px] font-dm-sans text-[16px] font-semibold leading-[20px] text-[var(--forest)]"
             >
-              <span>Get a price</span>
               <img
-                src="/assets/home-trees/icon-arrow-dark.svg"
+                src="/assets/home-trees/icon-phone.svg"
                 alt=""
                 className="h-[18px] w-[18px] shrink-0"
               />
+              <span>0439 866 225</span>
             </TactileLink>
           </div>
         </div>

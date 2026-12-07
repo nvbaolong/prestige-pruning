@@ -56,18 +56,18 @@ export default function ReportsHeader() {
           ))}
         </nav>
 
-        {/* Right Action (no phone/call on top nav — handled by floating sticky CTA) */}
+        {/* Right Action: Phone icon + number */}
         <div className="hidden items-center lg:flex">
           <TactileLink
-            href="#booking-form"
+            href="tel:0439866225"
             className="inline-flex shrink-0 items-center gap-[10px] rounded-[8px] bg-[var(--reports-blue)] px-[24px] py-[16px] font-dm-sans text-[16px] font-semibold leading-[20px] text-[var(--sand-on-dark)] transition-opacity hover:opacity-95"
           >
-            <span className="whitespace-nowrap">Book a report</span>
             <img
-              src="/assets/arborist-reports/icon-arrow-light.svg"
+              src="/assets/arborist-reports/icon-phone-sky.svg"
               alt=""
               className="h-[18px] w-[18px] shrink-0"
             />
+            <span className="whitespace-nowrap">0439 866 225</span>
           </TactileLink>
         </div>
 
@@ -119,16 +119,16 @@ export default function ReportsHeader() {
           </nav>
           <div className="mt-5 flex flex-col gap-3 border-t border-[var(--line)] pt-5 lg:hidden">
             <TactileLink
-              href="#booking-form"
+              href="tel:0439866225"
               onClick={() => setMobileOpen(false)}
               className="inline-flex items-center justify-center gap-[10px] rounded-[8px] bg-[var(--reports-blue)] px-[24px] py-[16px] font-dm-sans text-[16px] font-semibold leading-[20px] text-[var(--sand-on-dark)]"
             >
-              <span>Book a report</span>
               <img
-                src="/assets/arborist-reports/icon-arrow-light.svg"
+                src="/assets/arborist-reports/icon-phone-sky.svg"
                 alt=""
                 className="h-[18px] w-[18px] shrink-0"
               />
+              <span>0439 866 225</span>
             </TactileLink>
           </div>
         </div>

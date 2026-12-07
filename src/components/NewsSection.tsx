@@ -180,7 +180,7 @@ export default function NewsSection({ brand }: { brand: BrandKey }) {
                 key={article.slug}
                 href={getArticleHref(brand, article.slug)}
                 data-news-card
-                className="group flex w-[86%] shrink-0 snap-start flex-col overflow-hidden rounded-[16px] border border-[var(--line)] bg-white transition-colors duration-300 hover:border-[var(--ink)]/25 sm:w-[calc((100%-24px)/2)] lg:w-[calc((100%-48px)/3)]"
+                className="group flex w-[86%] shrink-0 snap-start flex-col overflow-hidden rounded-[16px] border border-[var(--line)] bg-white/80 transition-colors duration-300 hover:border-[var(--ink)]/25 sm:w-[calc((100%-24px)/2)] lg:w-[calc((100%-48px)/3)]"
               >
                 <div className="relative h-[260px] w-full overflow-hidden">
                   <img

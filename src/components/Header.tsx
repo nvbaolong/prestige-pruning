@@ -57,18 +57,18 @@ export default function Header() {
           ))}
         </nav>
 
-        {/* Right Action */}
+        {/* Right Action: Phone icon + number */}
         <div className="hidden items-center lg:flex">
           <TactileLink
-            href="#quote-form"
-            className="inline-flex shrink-0 items-center gap-[10px] rounded-[8px] bg-[var(--leaf)] px-[26px] py-[16px] font-dm-sans text-[16px] font-semibold leading-[20px] text-[var(--ink)] transition-colors hover:brightness-95"
+            href="tel:0439866225"
+            className="inline-flex shrink-0 items-center gap-[10px] rounded-[8px] bg-[var(--leaf)] px-[24px] py-[16px] font-dm-sans text-[16px] font-semibold leading-[20px] text-[var(--ink)] transition-colors hover:brightness-95"
           >
-            <span className="whitespace-nowrap">Request a quote</span>
             <img
-              src="/assets/icon-arrow.svg"
+              src="/assets/icon-phone.svg"
               alt=""
               className="h-[18px] w-[18px] shrink-0"
             />
+            <span className="whitespace-nowrap">0439 866 225</span>
           </TactileLink>
         </div>
 
@@ -120,16 +120,16 @@ export default function Header() {
           </nav>
           <div className="mt-5 flex flex-col gap-3 border-t border-[var(--line)] pt-5 lg:hidden">
             <TactileLink
-              href="#quote-form"
+              href="tel:0439866225"
               onClick={() => setMobileOpen(false)}
-              className="inline-flex items-center justify-center gap-[10px] rounded-[8px] bg-[var(--leaf)] px-[26px] py-[16px] font-dm-sans text-[16px] font-semibold leading-[20px] text-[var(--ink)]"
+              className="inline-flex items-center justify-center gap-[10px] rounded-[8px] bg-[var(--leaf)] px-[24px] py-[16px] font-dm-sans text-[16px] font-semibold leading-[20px] text-[var(--ink)]"
             >
-              <span>Request a quote</span>
               <img
-                src="/assets/icon-arrow.svg"
+                src="/assets/icon-phone.svg"
                 alt=""
                 className="h-[18px] w-[18px] shrink-0"
               />
+              <span>0439 866 225</span>
             </TactileLink>
           </div>
         </div>
