@@ -242,7 +242,7 @@ export default function FloatingCallButton({
           type="button"
           onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
-          aria-label={open ? "Close chat" : "Chat with us"}
+          aria-label={open ? "Close chat" : "Ask an arborist"}
           {...bind}
           initial={reduced ? false : { opacity: 0, y: 16, scale: 0.94 }}
           animate={{
@@ -286,7 +286,7 @@ export default function FloatingCallButton({
             </svg>
           )}
           <span className="whitespace-nowrap">
-            {open ? "Close" : "Chat with us"}
+            {open ? "Close chat" : "Ask an arborist"}
           </span>
         </motion.button>
       </div>
