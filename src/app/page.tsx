@@ -4,6 +4,7 @@ import FlyingBird3D from "@/components/FlyingBird3D";
 import LiveFromSite from "@/components/LiveFromSite";
 import ServiceAreaSection from "@/components/ServiceAreaSection";
 import FaqSection from "@/components/FaqSection";
+import NewsSection from "@/components/NewsSection";
 import QuoteFormSection from "@/components/QuoteFormSection";
 import LightboxImage from "@/components/LightboxImage";
 import { TactileLink } from "@/components/TactileLink";
@@ -684,7 +685,10 @@ export default function Home() {
         {/* 13. FAQ (Interactive with interior.dev useAccordion + useAutoHeight) */}
         <FaqSection />
 
-        {/* 14. Quote Form (Interactive with interior.dev useCopyToClipboard + useAsyncAction) */}
+        {/* 14. News & Tree Guides (SEO & GEO) */}
+        <NewsSection brand="pruning" />
+
+        {/* 15. Quote Form (Interactive with interior.dev useCopyToClipboard + useAsyncAction) */}
         <QuoteFormSection />
       </main>
 

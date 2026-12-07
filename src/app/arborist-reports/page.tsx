@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import ReportsHeader from "@/components/arborist-reports/ReportsHeader";
 import ReportsFaqSection from "@/components/arborist-reports/ReportsFaqSection";
+import NewsSection from "@/components/NewsSection";
 import ReportsBookingForm from "@/components/arborist-reports/ReportsBookingForm";
 import FloatingCallButton from "@/components/FloatingCallButton";
 import LightboxImage from "@/components/LightboxImage";
@@ -655,7 +656,10 @@ export default function ArboristReportsPage() {
         {/* 10. FAQ */}
         <ReportsFaqSection />
 
-        {/* 11. Booking Form */}
+        {/* 11. Permit & Report Guides (SEO & GEO) */}
+        <NewsSection brand="arborist-reports" />
+
+        {/* 12. Booking Form */}
         <ReportsBookingForm />
       </main>
 

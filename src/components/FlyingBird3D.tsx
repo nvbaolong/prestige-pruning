@@ -128,6 +128,7 @@ const SECTION_WAYPOINTS: { selector: string; side: "left" | "right" }[] = [
   { selector: "#who-we-help", side: "right" },
   { selector: "#where-we-work", side: "left" },
   { selector: "#faq", side: "right" },
+  { selector: "#news", side: "left" },
   { selector: "#quote-form", side: "left" },
 ];
 

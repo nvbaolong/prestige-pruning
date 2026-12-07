@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import HomeTreesHeader from "@/components/home-trees/HomeTreesHeader";
 import BeforeAfterSlider from "@/components/home-trees/BeforeAfterSlider";
 import HomeTreesFaqSection from "@/components/home-trees/HomeTreesFaqSection";
+import NewsSection from "@/components/NewsSection";
 import HomeTreesQuoteForm from "@/components/home-trees/HomeTreesQuoteForm";
 import FloatingCallButton from "@/components/FloatingCallButton";
 import LightboxImage from "@/components/LightboxImage";
@@ -735,7 +736,10 @@ export default function HomeTreesPage() {
         {/* 11. FAQ & Suburbs */}
         <HomeTreesFaqSection />
 
-        {/* 12. Quote Form */}
+        {/* 12. Garden & Hedge Guides (SEO & GEO) */}
+        <NewsSection brand="home-trees" />
+
+        {/* 13. Quote Form */}
         <HomeTreesQuoteForm />
       </main>
 
