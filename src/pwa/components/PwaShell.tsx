@@ -40,16 +40,16 @@ export function PwaShell({ children }: { children: React.ReactNode }) {
 
   const [installEvent, setInstallEvent] =
     useState<BeforeInstallPromptEvent | null>(null);
-  const [isIOS, setIsIOS] = useState(false);
   const [isStandalone, setIsStandalone] = useState(true);
   const [installDismissed, setInstallDismissed] = useState(false);
 
   useEffect(() => {
     const standalone =
       window.matchMedia("(display-mode: standalone)").matches ||
-      Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone);
+      Boolean(
+        (window.navigator as Navigator & { standalone?: boolean }).standalone
+      );
     setIsStandalone(standalone);
-    setIsIOS(/iPad|iPhone|iPod/.test(navigator.userAgent));
 
     const handler = (e: Event) => {
       e.preventDefault();
@@ -62,11 +62,7 @@ export function PwaShell({ children }: { children: React.ReactNode }) {
   const themeVars = {
     "--biz-accent": activeWorkspace.theme.accent,
     "--biz-accent-strong": activeWorkspace.theme.accentStrong,
-    "--biz-accent-on-dark": activeWorkspace.theme.accentOnDark,
     "--biz-on-accent": activeWorkspace.theme.onAccent,
-    "--biz-on-accent-dark": activeWorkspace.theme.onAccentOnDark,
-    "--biz-dark": activeWorkspace.theme.dark,
-    "--biz-dark-2": activeWorkspace.theme.darkSecondary,
     "--biz-soft": activeWorkspace.theme.soft,
     "--biz-soft-border": activeWorkspace.theme.softBorder,
     "--biz-badge-text": activeWorkspace.theme.badgeText,
@@ -75,59 +71,53 @@ export function PwaShell({ children }: { children: React.ReactNode }) {
   return (
     <div
       style={themeVars}
-      className="min-h-dvh w-full bg-[#eae8e1] sm:py-5 flex justify-center selection:bg-[var(--biz-accent)] selection:text-[var(--biz-on-accent)]"
+      className="min-h-dvh w-full bg-[#efeee8] sm:py-5 flex justify-center text-[var(--ink)] selection:bg-[var(--biz-accent)] selection:text-[var(--biz-on-accent)]"
     >
-      {/* Mobile-first App Frame: Full-bleed on phones, sleek centered mobile container on tablet/desktop */}
-      <div className="relative w-full max-w-[460px] min-h-dvh sm:min-h-[calc(100dvh-2.5rem)] sm:rounded-[38px] bg-[#f6f5f0] sm:shadow-[0_24px_70px_rgba(20,39,28,0.16)] sm:border sm:border-black/[0.07] overflow-x-hidden flex flex-col">
-        {/* Dynamic Top Aura Glow matching uploaded reference mockup */}
+      <div className="relative w-full max-w-[460px] min-h-dvh sm:min-h-[calc(100dvh-2.5rem)] sm:rounded-[38px] bg-[#f8f7f3] sm:shadow-[0_20px_60px_rgba(20,39,28,0.08)] sm:border sm:border-black/[0.06] overflow-x-hidden flex flex-col">
+        {/* Soft Light-Mode Top Aura tinted by selected business */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-64 transition-all duration-500"
+          className="pointer-events-none absolute inset-x-0 top-0 h-56 transition-all duration-500"
           style={{
-            background: `radial-gradient(110% 80% at 25% 0%, ${activeWorkspace.theme.auraTop} 0%, ${activeWorkspace.theme.auraSecondary} 48%, rgba(246,245,240,0) 100%)`,
+            background: `radial-gradient(110% 80% at 20% 0%, ${activeWorkspace.theme.auraTop} 0%, ${activeWorkspace.theme.auraSecondary} 45%, rgba(248,247,243,0) 100%)`,
           }}
         />
 
-        {/* Top App Bar */}
+        {/* Top Bar: Left Business Pill + Right Notification Bell (no PP avatar) */}
         <header
-          className="sticky top-0 z-30 px-4 pb-2.5 flex items-center justify-between gap-2 backdrop-blur-md bg-[#f6f5f0]/75"
+          className="sticky top-0 z-30 px-4 pb-2.5 flex items-center justify-between gap-2 backdrop-blur-md bg-[#f8f7f3]/80"
           style={{
             paddingTop: "max(0.85rem, env(safe-area-inset-top))",
           }}
         >
-          {/* Left Business Selector Pill (opens Slack-style Left Panel) */}
           <button
             type="button"
             onClick={() => setLeftDrawerOpen(true)}
-            className="group inline-flex items-center gap-2.5 rounded-full bg-white pl-1.5 pr-3.5 py-1.5 shadow-[0_4px_16px_rgba(20,39,28,0.06)] border border-black/[0.05] active:scale-[0.98] transition"
-            aria-label="Switch business workspace"
+            className="inline-flex items-center gap-2.5 rounded-full bg-white pl-1.5 pr-3.5 py-1.5 shadow-[0_4px_14px_rgba(20,39,28,0.05)] border border-black/[0.05] active:scale-[0.98] transition"
+            aria-label="Select business workspace"
           >
             <WorkspaceIcon workspace={activeWorkspace} size="sm" />
-            <div className="text-left min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="font-outfit font-semibold text-[13.5px] text-[var(--ink)] truncate max-w-[138px]">
-                  {activeWorkspace.shortName}
-                </span>
-                {currentCounts.todoCount > 0 && (
-                  <span
-                    className="px-1.5 py-0.2 rounded-full text-[10.5px] font-bold leading-4"
-                    style={{
-                      backgroundColor: activeWorkspace.theme.soft,
-                      color: activeWorkspace.theme.badgeText,
-                    }}
-                  >
-                    {currentCounts.todoCount}
-                  </span>
-                )}
-              </div>
-            </div>
+            <span className="font-outfit font-semibold text-[14px] text-[var(--ink)] truncate max-w-[165px]">
+              {activeWorkspace.name}
+            </span>
+            {currentCounts.totalBadge > 0 && (
+              <span
+                className="px-1.5 py-0.2 rounded-full text-[10.5px] font-bold leading-4"
+                style={{
+                  backgroundColor: activeWorkspace.theme.soft,
+                  color: activeWorkspace.theme.badgeText,
+                }}
+              >
+                {currentCounts.totalBadge}
+              </span>
+            )}
             <svg
               width="14"
               height="14"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2.3"
+              strokeWidth="2.2"
               strokeLinecap="round"
               strokeLinejoin="round"
               className="text-[var(--slate)]"
@@ -136,96 +126,72 @@ export function PwaShell({ children }: { children: React.ReactNode }) {
             </svg>
             {otherWorkspacesPending > 0 && (
               <span
-                title={`${otherWorkspacesPending} items in other workspaces`}
-                className="w-2 h-2 rounded-full bg-rose-500 -ml-1"
+                className="w-2 h-2 rounded-full -ml-1"
+                style={{ backgroundColor: activeWorkspace.theme.accent }}
               />
             )}
           </button>
 
-          {/* Right Notification Button + Avatar */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setNotifDrawerOpen(true)}
-              aria-label="Open notifications"
-              className="relative w-10 h-10 rounded-full bg-white shadow-[0_4px_16px_rgba(20,39,28,0.06)] border border-black/[0.05] flex items-center justify-center text-[var(--ink)] active:scale-95 transition"
+          {/* Right Notification Bell only */}
+          <button
+            type="button"
+            onClick={() => setNotifDrawerOpen(true)}
+            aria-label="Open notifications"
+            className="relative w-10 h-10 rounded-full bg-white shadow-[0_4px_14px_rgba(20,39,28,0.05)] border border-black/[0.05] flex items-center justify-center text-[var(--ink)] active:scale-95 transition"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+            </svg>
+            {unreadNotificationsCount > 0 && (
+              <span
+                className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold flex items-center justify-center shadow-xs"
+                style={{
+                  backgroundColor: activeWorkspace.theme.accent,
+                  color: activeWorkspace.theme.onAccent,
+                }}
               >
-                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-              </svg>
-              {unreadNotificationsCount > 0 && (
-                <span
-                  className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold flex items-center justify-center shadow-xs"
-                  style={{
-                    backgroundColor: activeWorkspace.theme.accent,
-                    color: activeWorkspace.theme.onAccent,
-                  }}
-                >
-                  {unreadNotificationsCount}
-                </span>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setLeftDrawerOpen(true)}
-              aria-label="Workspace profile"
-              className="w-10 h-10 rounded-full font-outfit font-bold text-xs flex items-center justify-center shadow-[0_4px_16px_rgba(20,39,28,0.08)] border-2 border-white transition-colors"
-              style={{
-                backgroundColor: activeWorkspace.theme.dark,
-                color: activeWorkspace.theme.accentOnDark,
-              }}
-            >
-              PP
-            </button>
-          </div>
+                {unreadNotificationsCount}
+              </span>
+            )}
+          </button>
         </header>
 
-        {/* Optional Install PWA Banner on mobile browsers */}
-        {!isStandalone && !installDismissed && (installEvent || isIOS) && (
-          <div className="mx-4 mt-1 mb-2 rounded-2xl bg-white/90 border border-black/[0.06] px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-xs relative z-10">
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-[var(--ink)]">
-                Install Prestige Hub App
-              </p>
-              <p className="text-[11px] text-[var(--slate)] truncate">
-                {installEvent
-                  ? "Add to Home Screen for instant mobile access."
-                  : "Tap Share ⎋ then 'Add to Home Screen' on iOS."}
-              </p>
-            </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              {installEvent && (
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await installEvent.prompt();
-                    setInstallEvent(null);
-                  }}
-                  className="px-3 py-1.5 rounded-full text-[11px] font-semibold"
-                  style={{
-                    backgroundColor: activeWorkspace.theme.accent,
-                    color: activeWorkspace.theme.onAccent,
-                  }}
-                >
-                  Install
-                </button>
-              )}
+        {/* Minimal 1-line Install Pill (only when browser fires install prompt) */}
+        {!isStandalone && !installDismissed && installEvent && (
+          <div className="mx-4 mb-2 rounded-full bg-white border border-black/[0.06] pl-4 pr-2 py-1.5 flex items-center justify-between gap-2 shadow-xs relative z-10">
+            <span className="text-xs font-medium text-[var(--ink)]">
+              Install Prestige Hub
+            </span>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={async () => {
+                  await installEvent.prompt();
+                  setInstallEvent(null);
+                }}
+                className="px-3 py-1 rounded-full text-[11px] font-semibold"
+                style={{
+                  backgroundColor: activeWorkspace.theme.accent,
+                  color: activeWorkspace.theme.onAccent,
+                }}
+              >
+                Install
+              </button>
               <button
                 type="button"
                 onClick={() => setInstallDismissed(true)}
-                className="w-6 h-6 rounded-full bg-black/[0.05] text-xs text-[var(--slate)] flex items-center justify-center"
-                aria-label="Dismiss install hint"
+                className="w-6 h-6 rounded-full text-xs text-[var(--slate)] flex items-center justify-center"
+                aria-label="Dismiss"
               >
                 ×
               </button>
@@ -233,12 +199,10 @@ export function PwaShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        {/* Main Page Content */}
-        <main className="relative z-10 flex-1 px-4 pb-28 pt-1">
-          {children}
-        </main>
+        {/* Main Content */}
+        <main className="relative z-10 flex-1 px-4 pb-28 pt-1">{children}</main>
 
-        {/* Floating Bottom Pill Navigation Dock (EcoTrack / Modern iOS style) */}
+        {/* Light-Mode Floating Bottom Pill Dock */}
         <nav
           aria-label="Primary app navigation"
           className="fixed sm:sticky bottom-0 inset-x-0 z-30 pointer-events-none flex justify-center px-3"
@@ -246,7 +210,7 @@ export function PwaShell({ children }: { children: React.ReactNode }) {
             paddingBottom: "max(0.85rem, env(safe-area-inset-bottom))",
           }}
         >
-          <div className="pointer-events-auto w-full max-w-[428px] rounded-full bg-white/95 backdrop-blur-xl p-1.5 shadow-[0_14px_38px_rgba(20,39,28,0.16)] border border-black/[0.07] flex items-center justify-between gap-1">
+          <div className="pointer-events-auto w-full max-w-[428px] rounded-full bg-white/95 backdrop-blur-xl p-1.5 shadow-[0_12px_32px_rgba(20,39,28,0.10)] border border-black/[0.06] flex items-center justify-between gap-1">
             {NAV_ITEMS.map((item) => {
               const active = activeTab === item.id;
               const badge =
@@ -265,25 +229,31 @@ export function PwaShell({ children }: { children: React.ReactNode }) {
                   onClick={() => setActiveTab(item.id)}
                   className={`relative flex items-center justify-center gap-1.5 rounded-full py-2.5 transition-all ${
                     active
-                      ? "px-4 text-white font-semibold"
+                      ? "px-4 font-semibold"
                       : "px-3 text-[var(--slate)] hover:text-[var(--ink)]"
                   }`}
+                  style={
+                    active
+                      ? { color: activeWorkspace.theme.onAccent }
+                      : undefined
+                  }
                 >
                   {active && (
                     <motion.span
                       layoutId="pwaBottomDockActive"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 rounded-full"
-                      style={{ backgroundColor: activeWorkspace.theme.dark }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 380,
+                        damping: 32,
+                      }}
+                      className="absolute inset-0 rounded-full shadow-xs"
+                      style={{
+                        backgroundColor: activeWorkspace.theme.accent,
+                      }}
                     />
                   )}
                   <span className="relative z-10 flex items-center gap-1.5">
-                    <TabIcon
-                      tab={item.id}
-                      accentColor={
-                        active ? activeWorkspace.theme.accentOnDark : undefined
-                      }
-                    />
+                    <TabIcon tab={item.id} />
                     {active && (
                       <span className="text-xs font-outfit tracking-tight whitespace-nowrap">
                         {item.label}
@@ -303,7 +273,6 @@ export function PwaShell({ children }: { children: React.ReactNode }) {
           </div>
         </nav>
 
-        {/* Drawers */}
         <BusinessDrawer />
         <NotificationSheet />
       </div>
@@ -311,20 +280,11 @@ export function PwaShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function TabIcon({
-  tab,
-  accentColor,
-}: {
-  tab: PwaTab;
-  accentColor?: string;
-}) {
-  const style = accentColor ? { color: accentColor } : undefined;
-
+function TabIcon({ tab }: { tab: PwaTab }) {
   switch (tab) {
     case "home":
       return (
         <svg
-          style={style}
           width="18"
           height="18"
           viewBox="0 0 24 24"
@@ -341,7 +301,6 @@ function TabIcon({
     case "inbox":
       return (
         <svg
-          style={style}
           width="18"
           height="18"
           viewBox="0 0 24 24"
@@ -358,7 +317,6 @@ function TabIcon({
     case "calendar":
       return (
         <svg
-          style={style}
           width="18"
           height="18"
           viewBox="0 0 24 24"
@@ -377,7 +335,6 @@ function TabIcon({
     case "contracts":
       return (
         <svg
-          style={style}
           width="18"
           height="18"
           viewBox="0 0 24 24"
@@ -396,7 +353,6 @@ function TabIcon({
     case "team":
       return (
         <svg
-          style={style}
           width="18"
           height="18"
           viewBox="0 0 24 24"

@@ -10,13 +10,6 @@ import {
   ContractStatus,
 } from "../types";
 
-const CATEGORY_LABELS: Record<ContractCategory, string> = {
-  service_agreement: "Service Contract",
-  council_permit: "Permit & Consulting",
-  strata_retainer: "Strata Retainer",
-  swms_compliance: "SWMS & Insurance",
-};
-
 const STATUS_TABS: { id: "all" | ContractStatus; label: string }[] = [
   { id: "all", label: "All" },
   { id: "awaiting_signature", label: "To Sign" },
@@ -59,7 +52,6 @@ export function ContractsView() {
   const [signerName, setSignerName] = useState("");
   const [toast, setToast] = useState<string | null>(null);
 
-  // New contract upload form
   const [title, setTitle] = useState("");
   const [clientName, setClientName] = useState("");
   const [clientEmail, setClientEmail] = useState("");
@@ -77,7 +69,7 @@ export function ContractsView() {
 
   const showToast = (msg: string) => {
     setToast(msg);
-    setTimeout(() => setToast(null), 2600);
+    setTimeout(() => setToast(null), 2400);
   };
 
   const workspaceContracts = useMemo(() => {
@@ -97,7 +89,6 @@ export function ContractsView() {
     [contracts, selectedId]
   );
 
-  // Metrics for EcoTrack-style 2x2 Bento Grid
   const totalValue = workspaceContracts.reduce((sum, c) => sum + c.valueAud, 0);
   const awaitingCount = workspaceContracts.filter(
     (c) => c.status === "awaiting_signature"
@@ -124,7 +115,9 @@ export function ContractsView() {
     );
     setStagedFiles((prev) => [...converted, ...prev]);
     if (!title) {
-      const base = fileList[0].name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+      const base = fileList[0].name
+        .replace(/\.[^.]+$/, "")
+        .replace(/[-_]+/g, " ");
       setTitle(base.charAt(0).toUpperCase() + base.slice(1));
     }
     setBizChoice(activeBusinessId === "all" ? "pruning" : activeBusinessId);
@@ -146,7 +139,7 @@ export function ContractsView() {
       })
     );
     attachFilesToContract(activeContract.id, converted);
-    showToast(`Uploaded ${converted.length} document(s) to ${activeContract.code}`);
+    showToast(`Uploaded ${converted.length} file(s)`);
     e.target.value = "";
   };
 
@@ -159,7 +152,7 @@ export function ContractsView() {
     addContract({
       businessId: targetBiz,
       title: title.trim(),
-      clientName: clientName.trim() || "Client / Property Owner",
+      clientName: clientName.trim() || "Client",
       clientEmail: clientEmail.trim() || "client@email.com.au",
       suburb: suburb.trim() || "Melbourne NE",
       category,
@@ -177,13 +170,13 @@ export function ContractsView() {
           ? [
               {
                 id: `ms-a-${Date.now()}`,
-                label: "Deposit & Booking Confirmation (30%)",
+                label: "Deposit (30%)",
                 amountLabel: `$${Math.round(numericVal * 0.3).toLocaleString()}`,
                 done: false,
               },
               {
                 id: `ms-b-${Date.now()}`,
-                label: "Completion & Final Sign-off (70%)",
+                label: "Completion (70%)",
                 amountLabel: `$${Math.round(numericVal * 0.7).toLocaleString()}`,
                 done: false,
               },
@@ -191,7 +184,7 @@ export function ContractsView() {
           : [
               {
                 id: `ms-c-${Date.now()}`,
-                label: "Compliance Review & Crew Sign-off",
+                label: "Sign-off",
                 amountLabel: "Required",
                 done: false,
               },
@@ -208,7 +201,7 @@ export function ContractsView() {
                 type: "pdf",
               },
             ],
-      notes: "Created & uploaded via Prestige Hub mobile contracts manager.",
+      notes: "",
     });
 
     setTitle("");
@@ -217,113 +210,31 @@ export function ContractsView() {
     setSuburb("");
     setStagedFiles([]);
     setUploadModalOpen(false);
-    showToast("Contract package saved & ready for signature");
+    showToast("Contract saved");
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       <AnimatePresence>
         {toast && (
           <motion.div
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
-            className="fixed top-16 inset-x-0 z-50 mx-auto w-fit max-w-[90vw] rounded-full px-4 py-2 text-xs font-semibold shadow-lg text-white"
-            style={{ backgroundColor: activeWorkspace.theme.dark }}
+            className="fixed top-16 inset-x-0 z-50 mx-auto w-fit max-w-[90vw] rounded-full px-4 py-2 text-xs font-semibold shadow-md border border-black/[0.06] bg-white text-[var(--ink)]"
           >
             {toast}
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* EcoTrack-inspired 2x2 Bento Summary Cards */}
-      <section className="grid grid-cols-2 gap-2.5">
-        <div
-          className="rounded-[24px] p-4 border transition-colors"
-          style={{
-            backgroundColor: activeWorkspace.theme.soft,
-            borderColor: activeWorkspace.theme.softBorder,
-          }}
-        >
-          <div className="flex items-center justify-between">
-            <span
-              className="text-xs font-semibold"
-              style={{ color: activeWorkspace.theme.badgeText }}
-            >
-              Contract Value
-            </span>
-            <span
-              className="text-[11px] font-bold"
-              style={{ color: activeWorkspace.theme.badgeText }}
-            >
-              Active
-            </span>
-          </div>
-          <p className="font-outfit text-2xl font-bold text-[var(--ink)] mt-3">
-            ${totalValue.toLocaleString()}
-          </p>
-          <p className="text-[11px] text-[var(--ink)]/70 mt-0.5">
-            {workspaceContracts.length} agreements
-          </p>
-        </div>
+      {/* Light-Mode Header Bar with Upload & New buttons */}
+      <section className="rounded-[24px] bg-white p-3.5 shadow-[0_6px_22px_rgba(20,39,28,0.04)] border border-black/[0.04] flex items-center justify-between gap-2">
+        <h1 className="font-outfit text-lg font-semibold text-[var(--ink)] pl-0.5">
+          Contracts
+        </h1>
 
-        <div className="rounded-[24px] bg-white p-4 border border-black/[0.04] shadow-[0_6px_20px_rgba(20,39,28,0.03)]">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-[var(--slate)]">
-              Awaiting Sign
-            </span>
-            <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10.5px] font-bold">
-              Action
-            </span>
-          </div>
-          <p className="font-outfit text-2xl font-bold text-[var(--ink)] mt-3">
-            {awaitingCount}
-          </p>
-          <p className="text-[11px] text-[var(--slate)] mt-0.5">
-            e-Signature pending
-          </p>
-        </div>
-
-        <div className="rounded-[24px] bg-white p-4 border border-black/[0.04] shadow-[0_6px_20px_rgba(20,39,28,0.03)]">
-          <span className="text-xs font-medium text-[var(--slate)]">
-            Signed &amp; Active
-          </span>
-          <p className="font-outfit text-2xl font-bold text-[var(--ink)] mt-2">
-            {signedCount}
-          </p>
-          <p className="text-[11px] text-emerald-700 font-medium mt-0.5">
-            SWMS &amp; $20M Ins linked
-          </p>
-        </div>
-
-        <div className="rounded-[24px] bg-white p-4 border border-black/[0.04] shadow-[0_6px_20px_rgba(20,39,28,0.03)]">
-          <span className="text-xs font-medium text-[var(--slate)]">
-            Vault Files
-          </span>
-          <p className="font-outfit text-2xl font-bold text-[var(--ink)] mt-2">
-            {totalDocs}
-          </p>
-          <p className="text-[11px] text-[var(--slate)] mt-0.5">
-            PDFs, permits &amp; plans
-          </p>
-        </div>
-      </section>
-
-      {/* Upload & Create Contract Action Card */}
-      <section
-        className="rounded-[26px] p-4 text-white flex items-center justify-between gap-3 shadow-[0_12px_30px_rgba(20,39,28,0.12)]"
-        style={{ backgroundColor: activeWorkspace.theme.dark }}
-      >
-        <div className="min-w-0">
-          <p className="font-outfit font-semibold text-sm">
-            Upload Contract, Permit or SWMS
-          </p>
-          <p className="text-[11.5px] text-white/65 mt-0.5">
-            Attach PDF, Word or photo from phone &amp; track milestones
-          </p>
-        </div>
-
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5">
           <input
             ref={quickUploadRef}
             type="file"
@@ -335,13 +246,13 @@ export function ContractsView() {
           <button
             type="button"
             onClick={() => quickUploadRef.current?.click()}
-            className="px-3.5 py-2 rounded-full text-xs font-semibold shadow-xs active:scale-95 transition"
+            className="h-8 px-3.5 rounded-full text-xs font-semibold transition active:scale-95"
             style={{
-              backgroundColor: activeWorkspace.theme.accentOnDark,
-              color: activeWorkspace.theme.onAccentOnDark,
+              backgroundColor: activeWorkspace.theme.accent,
+              color: activeWorkspace.theme.onAccent,
             }}
           >
-            Upload File
+            Upload
           </button>
           <button
             type="button"
@@ -352,7 +263,7 @@ export function ContractsView() {
               );
               setUploadModalOpen(true);
             }}
-            className="w-8 h-8 rounded-full bg-white/12 hover:bg-white/20 flex items-center justify-center text-base font-bold"
+            className="w-8 h-8 rounded-full bg-[#f4f3ed] hover:bg-black/[0.06] flex items-center justify-center text-base font-bold text-[var(--ink)]"
             aria-label="New contract"
           >
             +
@@ -360,8 +271,54 @@ export function ContractsView() {
         </div>
       </section>
 
+      {/* Clean Minimal 2x2 Bento Summary (No description lines) */}
+      <section className="grid grid-cols-2 gap-2.5">
+        <div
+          className="rounded-[22px] p-4 border transition-colors"
+          style={{
+            backgroundColor: activeWorkspace.theme.soft,
+            borderColor: activeWorkspace.theme.softBorder,
+          }}
+        >
+          <span
+            className="text-xs font-semibold"
+            style={{ color: activeWorkspace.theme.badgeText }}
+          >
+            Total Value
+          </span>
+          <p className="font-outfit text-2xl font-bold text-[var(--ink)] mt-2">
+            ${totalValue.toLocaleString()}
+          </p>
+        </div>
+
+        <div className="rounded-[22px] bg-white p-4 border border-black/[0.04]">
+          <span className="text-xs font-medium text-[var(--slate)]">
+            To Sign
+          </span>
+          <p className="font-outfit text-2xl font-bold text-[var(--ink)] mt-2">
+            {awaitingCount}
+          </p>
+        </div>
+
+        <div className="rounded-[22px] bg-white p-4 border border-black/[0.04]">
+          <span className="text-xs font-medium text-[var(--slate)]">
+            Signed
+          </span>
+          <p className="font-outfit text-2xl font-bold text-[var(--ink)] mt-2">
+            {signedCount}
+          </p>
+        </div>
+
+        <div className="rounded-[22px] bg-white p-4 border border-black/[0.04]">
+          <span className="text-xs font-medium text-[var(--slate)]">Files</span>
+          <p className="font-outfit text-2xl font-bold text-[var(--ink)] mt-2">
+            {totalDocs}
+          </p>
+        </div>
+      </section>
+
       {/* Status Filter Pills */}
-      <div className="rounded-full bg-white p-1 border border-black/[0.05] shadow-xs flex items-center gap-1">
+      <div className="rounded-full bg-white p-1 border border-black/[0.05] flex items-center gap-1">
         {STATUS_TABS.map((tab) => {
           const active = statusFilter === tab.id;
           return (
@@ -387,94 +344,55 @@ export function ContractsView() {
         })}
       </div>
 
-      {/* Contracts List */}
-      <section className="space-y-3">
+      {/* Minimal Contracts List */}
+      <section className="space-y-2.5">
         {filteredContracts.map((c) => {
           const biz = getBusinessById(c.businessId);
           const doneMs = c.milestones.filter((m) => m.done).length;
-          const pct =
-            c.milestones.length > 0
-              ? Math.round((doneMs / c.milestones.length) * 100)
-              : 100;
 
           return (
             <button
               key={c.id}
               type="button"
               onClick={() => setSelectedId(c.id)}
-              className="w-full text-left rounded-[26px] bg-white p-4 border border-black/[0.04] shadow-[0_8px_24px_rgba(20,39,28,0.04)] space-y-3 transition hover:border-black/10"
+              className="w-full text-left rounded-[24px] bg-white p-4 border border-black/[0.04] shadow-[0_6px_20px_rgba(20,39,28,0.035)] space-y-2 transition hover:border-black/10"
             >
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span
-                    className="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold"
-                    style={{
-                      backgroundColor: biz.theme.soft,
-                      color: biz.theme.badgeText,
-                    }}
-                  >
-                    {c.code} · {biz.shortName}
-                  </span>
-                  <span className="text-[11px] text-[var(--slate)] truncate">
-                    {CATEGORY_LABELS[c.category]}
-                  </span>
-                </div>
+                <span
+                  className="px-2.5 py-0.5 rounded-full text-[10px] font-bold"
+                  style={{
+                    backgroundColor: biz.theme.soft,
+                    color: biz.theme.badgeText,
+                  }}
+                >
+                  {c.code} · {biz.shortName}
+                </span>
 
                 <ContractStatusPill status={c.status} />
               </div>
 
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h3 className="font-outfit font-semibold text-[15px] text-[var(--ink)] leading-snug">
+                  <h3 className="font-outfit font-semibold text-[15px] text-[var(--ink)] leading-snug truncate">
                     {c.title}
                   </h3>
                   <p className="text-xs text-[var(--slate)] mt-0.5 truncate">
-                    {c.clientName} · {c.suburb}
+                    {c.clientName} · 📎 {c.attachments.length} · {doneMs}/
+                    {c.milestones.length} stages
                   </p>
                 </div>
                 {c.valueAud > 0 && (
-                  <span className="font-outfit font-bold text-base text-[var(--ink)] shrink-0">
+                  <span className="font-outfit font-bold text-sm text-[var(--ink)] shrink-0">
                     ${c.valueAud.toLocaleString()}
                   </span>
                 )}
-              </div>
-
-              {/* Compliance & Attachments Row */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <div className="flex items-center gap-1.5 text-[10.5px]">
-                  <span
-                    className={`px-2 py-0.5 rounded-md font-medium ${
-                      c.complianceChecks.swmsReady
-                        ? "bg-emerald-50 text-emerald-800"
-                        : "bg-neutral-100 text-neutral-500"
-                    }`}
-                  >
-                    SWMS {c.complianceChecks.swmsReady ? "✓" : "–"}
-                  </span>
-                  <span
-                    className={`px-2 py-0.5 rounded-md font-medium ${
-                      c.complianceChecks.insuranceAttached
-                        ? "bg-emerald-50 text-emerald-800"
-                        : "bg-neutral-100 text-neutral-500"
-                    }`}
-                  >
-                    $20M Ins {c.complianceChecks.insuranceAttached ? "✓" : "–"}
-                  </span>
-                  <span className="px-2 py-0.5 rounded-md bg-[#f4f3ed] text-[var(--ink)] font-medium">
-                    📎 {c.attachments.length}
-                  </span>
-                </div>
-
-                <span className="text-[11px] font-medium text-[var(--slate)]">
-                  {doneMs}/{c.milestones.length} stages ({pct}%)
-                </span>
               </div>
             </button>
           );
         })}
       </section>
 
-      {/* Contract Full Detail & Milestone / File / Sign Drawer */}
+      {/* Contract Detail Sheet (Light Mode) */}
       <AnimatePresence>
         {activeContract && (
           <div className="fixed inset-0 z-50 flex items-end justify-center">
@@ -485,14 +403,14 @@ export function ContractsView() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelectedId(null)}
-              className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-black/25 backdrop-blur-[2px]"
             />
             <motion.div
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 28, stiffness: 320 }}
-              className="relative z-10 w-full max-w-[460px] max-h-[88dvh] overflow-y-auto rounded-t-[32px] bg-white p-6 shadow-2xl space-y-4"
+              className="relative z-10 w-full max-w-[460px] max-h-[86dvh] overflow-y-auto rounded-t-[32px] bg-white p-6 shadow-2xl space-y-4"
               style={{
                 paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
               }}
@@ -509,7 +427,7 @@ export function ContractsView() {
                     {activeContract.title}
                   </h3>
                   <p className="text-xs text-[var(--slate)]">
-                    {activeContract.clientName} · {activeContract.clientEmail}
+                    {activeContract.clientName}
                   </p>
                 </div>
                 <button
@@ -521,15 +439,14 @@ export function ContractsView() {
                 </button>
               </div>
 
-              {/* Payment & Delivery Milestones */}
-              <div className="rounded-2xl bg-[#f6f5f0] p-3.5 space-y-2">
+              <div className="rounded-2xl bg-[#f7f6f1] p-3.5 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-[var(--ink)]">
-                    Payment &amp; Contract Milestones
+                    Milestones
                   </span>
                   {activeContract.valueAud > 0 && (
                     <span className="font-outfit font-bold text-sm text-[var(--ink)]">
-                      ${activeContract.valueAud.toLocaleString()} AUD
+                      ${activeContract.valueAud.toLocaleString()}
                     </span>
                   )}
                 </div>
@@ -574,12 +491,10 @@ export function ContractsView() {
                 ))}
               </div>
 
-              {/* Attached Contract Documents + Upload More */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-[var(--ink)]">
-                    Contract Files, Permits &amp; SWMS (
-                    {activeContract.attachments.length})
+                    Files ({activeContract.attachments.length})
                   </span>
                   <input
                     ref={detailFileRef}
@@ -598,7 +513,7 @@ export function ContractsView() {
                       color: activeWorkspace.theme.badgeText,
                     }}
                   >
-                    + Upload File
+                    + Upload
                   </button>
                 </div>
 
@@ -606,36 +521,27 @@ export function ContractsView() {
                   {activeContract.attachments.map((att) => (
                     <div
                       key={att.id}
-                      className="rounded-xl border border-black/[0.06] px-3 py-2.5 flex items-center justify-between gap-2 text-xs"
+                      className="rounded-xl border border-black/[0.06] px-3 py-2 flex items-center justify-between gap-2 text-xs"
                     >
-                      <div className="min-w-0">
-                        <p className="font-medium text-[var(--ink)] truncate">
-                          📄 {att.name}
-                        </p>
-                        <p className="text-[10.5px] text-[var(--slate)]">
-                          {att.sizeLabel} · Uploaded {att.uploadedAt}
-                        </p>
-                      </div>
-                      <span className="uppercase text-[10px] font-bold px-2 py-0.5 rounded bg-[#f4f3ed] text-[var(--slate)]">
-                        {att.type}
+                      <span className="font-medium text-[var(--ink)] truncate">
+                        📄 {att.name}
+                      </span>
+                      <span className="text-[11px] text-[var(--slate)] shrink-0">
+                        {att.sizeLabel}
                       </span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* e-Signature / Status Action */}
               {activeContract.status !== "signed" &&
               activeContract.status !== "completed" ? (
                 <div className="rounded-2xl border border-black/10 p-3.5 space-y-2.5">
-                  <p className="text-xs font-semibold text-[var(--ink)]">
-                    On-Device e-Signature / Client Approval
-                  </p>
                   <input
                     type="text"
                     value={signerName}
                     onChange={(e) => setSignerName(e.target.value)}
-                    placeholder={`Signer full name (${activeContract.clientName})`}
+                    placeholder={`Signer (${activeContract.clientName})`}
                     className="w-full rounded-xl bg-[#f6f5f0] px-3 py-2 text-xs text-[var(--ink)] focus:outline-none"
                   />
                   <div className="flex items-center gap-2">
@@ -650,49 +556,40 @@ export function ContractsView() {
                           } (e-Signed)`
                         );
                         setSignerName("");
-                        showToast(`${activeContract.code} signed & activated`);
+                        showToast(`${activeContract.code} signed`);
                       }}
-                      className="flex-1 py-2.5 rounded-full text-xs font-semibold shadow-sm"
+                      className="flex-1 py-2.5 rounded-full text-xs font-semibold shadow-xs"
                       style={{
                         backgroundColor: activeWorkspace.theme.accent,
                         color: activeWorkspace.theme.onAccent,
                       }}
                     >
-                      Sign &amp; Activate
+                      Sign Contract
                     </button>
                     <button
                       type="button"
-                      onClick={() =>
-                        showToast(
-                          `e-Sign reminder emailed to ${activeContract.clientEmail}`
-                        )
-                      }
+                      onClick={() => showToast("Reminder sent")}
                       className="px-3.5 py-2.5 rounded-full bg-[#f4f3ed] text-xs font-semibold text-[var(--ink)]"
                     >
-                      Send Reminder
+                      Remind
                     </button>
                   </div>
                 </div>
               ) : (
-                <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-bold text-emerald-900">
-                      Signed &amp; Verified
-                    </p>
-                    <p className="text-[11px] text-emerald-700">
-                      {activeContract.signedBy || "Client e-Signed"}
-                    </p>
-                  </div>
+                <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 flex items-center justify-between">
+                  <span className="text-xs font-semibold text-emerald-900">
+                    {activeContract.signedBy || "Signed"}
+                  </span>
                   {activeContract.status !== "completed" && (
                     <button
                       type="button"
                       onClick={() => {
                         updateContractStatus(activeContract.id, "completed");
-                        showToast(`${activeContract.code} archived as completed`);
+                        showToast("Completed");
                       }}
-                      className="px-3 py-1.5 rounded-full bg-emerald-700 text-white text-xs font-semibold"
+                      className="px-3 py-1 rounded-full bg-white text-emerald-900 border border-emerald-200 text-xs font-semibold"
                     >
-                      Mark Completed
+                      Complete
                     </button>
                   )}
                 </div>
@@ -702,7 +599,7 @@ export function ContractsView() {
         )}
       </AnimatePresence>
 
-      {/* Upload & Create New Contract Modal */}
+      {/* New Contract Modal */}
       <AnimatePresence>
         {uploadModalOpen && (
           <div className="fixed inset-0 z-50 flex items-end justify-center">
@@ -713,7 +610,7 @@ export function ContractsView() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setUploadModalOpen(false)}
-              className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-black/25 backdrop-blur-[2px]"
             />
             <motion.form
               onSubmit={handleCreateContract}
@@ -721,14 +618,14 @@ export function ContractsView() {
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 28, stiffness: 320 }}
-              className="relative z-10 w-full max-w-[460px] max-h-[88dvh] overflow-y-auto rounded-t-[32px] bg-white p-6 shadow-2xl space-y-3"
+              className="relative z-10 w-full max-w-[460px] max-h-[86dvh] overflow-y-auto rounded-t-[32px] bg-white p-6 shadow-2xl space-y-3"
               style={{
                 paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
               }}
             >
               <div className="flex items-center justify-between">
                 <h3 className="font-outfit text-lg font-semibold text-[var(--ink)]">
-                  New Contract &amp; File Package
+                  New Contract
                 </h3>
                 <button
                   type="button"
@@ -741,9 +638,6 @@ export function ContractsView() {
 
               {stagedFiles.length > 0 && (
                 <div className="rounded-2xl bg-[#f6f5f0] p-3 space-y-1">
-                  <p className="text-[11px] font-semibold text-[var(--slate)]">
-                    Attached Files ({stagedFiles.length})
-                  </p>
                   {stagedFiles.map((f) => (
                     <p
                       key={f.id}
@@ -758,9 +652,9 @@ export function ContractsView() {
               <button
                 type="button"
                 onClick={() => quickUploadRef.current?.click()}
-                className="w-full rounded-2xl border border-dashed border-black/20 py-3 text-xs font-semibold text-[var(--ink)] bg-[#faf9f5] hover:bg-[#f3f1ea] transition"
+                className="w-full rounded-2xl border border-dashed border-black/15 py-2.5 text-xs font-semibold text-[var(--ink)] bg-[#faf9f5]"
               >
-                + Choose PDF / Photo / Permit Files
+                + Attach Files
               </button>
 
               {activeBusinessId === "all" && (
@@ -781,7 +675,7 @@ export function ContractsView() {
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Contract title (e.g. Strata Hedge Retainer)"
+                placeholder="Contract title"
                 className="w-full rounded-2xl bg-[#f6f5f0] px-3.5 py-2.5 text-sm text-[var(--ink)]"
                 required
               />
@@ -791,14 +685,14 @@ export function ContractsView() {
                   type="text"
                   value={clientName}
                   onChange={(e) => setClientName(e.target.value)}
-                  placeholder="Client / Strata name"
+                  placeholder="Client"
                   className="rounded-2xl bg-[#f6f5f0] px-3.5 py-2.5 text-xs text-[var(--ink)]"
                 />
                 <input
                   type="email"
                   value={clientEmail}
                   onChange={(e) => setClientEmail(e.target.value)}
-                  placeholder="Client email"
+                  placeholder="Email"
                   className="rounded-2xl bg-[#f6f5f0] px-3.5 py-2.5 text-xs text-[var(--ink)]"
                 />
               </div>
@@ -834,13 +728,13 @@ export function ContractsView() {
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-full font-outfit font-semibold text-sm shadow-md"
+                className="w-full py-3 rounded-full font-outfit font-semibold text-sm shadow-xs"
                 style={{
                   backgroundColor: activeWorkspace.theme.accent,
                   color: activeWorkspace.theme.onAccent,
                 }}
               >
-                Save Contract &amp; Documents
+                Save Contract
               </button>
             </motion.form>
           </div>
@@ -853,27 +747,27 @@ export function ContractsView() {
 function ContractStatusPill({ status }: { status: ContractStatus }) {
   if (status === "signed") {
     return (
-      <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10.5px] font-bold">
+      <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
         Signed
       </span>
     );
   }
   if (status === "awaiting_signature") {
     return (
-      <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10.5px] font-bold">
-        Awaiting Sign
+      <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
+        To Sign
       </span>
     );
   }
   if (status === "completed") {
     return (
-      <span className="px-2.5 py-0.5 rounded-full bg-neutral-200 text-neutral-700 text-[10.5px] font-bold">
+      <span className="px-2.5 py-0.5 rounded-full bg-neutral-100 text-neutral-600 text-[10px] font-bold">
         Completed
       </span>
     );
   }
   return (
-    <span className="px-2.5 py-0.5 rounded-full bg-[#f4f3ed] text-[var(--slate)] text-[10.5px] font-bold">
+    <span className="px-2.5 py-0.5 rounded-full bg-[#f4f3ed] text-[var(--slate)] text-[10px] font-bold">
       Draft
     </span>
   );

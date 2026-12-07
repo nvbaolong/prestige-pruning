@@ -30,6 +30,7 @@ export interface BusinessWorkspace {
   tagline: string;
   handle: string;
   websitePath: string;
+  logoSrc: string;
   operationalStatusLabel: string;
   defaultFilterMode: BusinessOperationalMode;
   iconType: "tree" | "hedge" | "report" | "grid";

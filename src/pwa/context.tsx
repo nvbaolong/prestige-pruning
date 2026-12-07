@@ -199,7 +199,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     return businesses.find((b) => b.id === activeBusinessId) || ALL_WORKSPACE;
   }, [activeBusinessId, businesses]);
 
-  // Dynamically update browser <meta name="theme-color"> when switching workspaces
+  // Keep browser <meta name="theme-color"> in clean Light Mode
   useEffect(() => {
     if (typeof document === "undefined") return;
     let meta = document.querySelector('meta[name="theme-color"]');
@@ -208,7 +208,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
       meta.setAttribute("name", "theme-color");
       document.head.appendChild(meta);
     }
-    meta.setAttribute("content", activeWorkspace.theme.dark);
+    meta.setAttribute("content", "#f6f5f0");
   }, [activeWorkspace]);
 
   const setActiveBusinessId = (id: BusinessId) => {
@@ -262,6 +262,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
       tagline: tagline || "Custom Business Workspace",
       handle: slug,
       websitePath: "/",
+      logoSrc: "/assets/logo-double-p.svg",
       operationalStatusLabel: "Active workspace",
       defaultFilterMode: "all_activity",
       iconType: "tree",

@@ -21,7 +21,8 @@ export function NotificationSheet() {
   const [onlyUnread, setOnlyUnread] = useState(false);
 
   const visible = notifications.filter((n) => {
-    const bizOk = activeBusinessId === "all" || n.businessId === activeBusinessId;
+    const bizOk =
+      activeBusinessId === "all" || n.businessId === activeBusinessId;
     const readOk = !onlyUnread || n.unread;
     return bizOk && readOk;
   });
@@ -43,7 +44,7 @@ export function NotificationSheet() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setNotifDrawerOpen(false)}
-            className="fixed inset-0 bg-black/40 backdrop-blur-[3px]"
+            className="fixed inset-0 bg-black/25 backdrop-blur-[2px]"
           />
 
           <motion.aside
@@ -51,50 +52,48 @@ export function NotificationSheet() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 28, stiffness: 300 }}
-            className="relative z-10 flex h-full w-[90vw] max-w-[380px] flex-col bg-[#f6f5f0] text-[var(--ink)] shadow-2xl"
+            className="relative z-10 flex h-full w-[88vw] max-w-[360px] flex-col bg-[#f8f7f3] text-[var(--ink)] shadow-2xl border-l border-black/[0.06]"
             style={{
               paddingTop: "max(1.1rem, env(safe-area-inset-top))",
               paddingBottom: "max(1.1rem, env(safe-area-inset-bottom))",
             }}
           >
             <div className="px-5 pb-3.5 border-b border-black/[0.06] flex items-center justify-between">
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--slate)] font-semibold">
-                  {activeWorkspace.shortName}
-                </p>
-                <h2 className="font-outfit text-xl font-semibold text-[var(--ink)]">
-                  Notifications
-                </h2>
-              </div>
+              <h2 className="font-outfit text-lg font-semibold text-[var(--ink)]">
+                Notifications
+              </h2>
               <button
                 type="button"
                 onClick={() => setNotifDrawerOpen(false)}
-                className="w-9 h-9 rounded-full bg-white shadow-sm border border-black/[0.06] flex items-center justify-center text-[var(--ink)]"
+                className="w-8 h-8 rounded-full bg-white border border-black/[0.06] flex items-center justify-center text-[var(--slate)]"
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                >
                   <path d="M18 6 6 18M6 6l12 12" />
                 </svg>
               </button>
             </div>
 
-            {/* Filter & Mark Read Controls */}
             <div className="px-5 py-3 flex items-center justify-between gap-2">
-              <div className="inline-flex rounded-full bg-white p-1 border border-black/[0.05] shadow-xs">
+              <div className="inline-flex rounded-full bg-white p-1 border border-black/[0.05]">
                 <button
                   type="button"
                   onClick={() => setOnlyUnread(false)}
-                  className={`px-3.5 py-1 rounded-full text-xs font-medium transition ${
-                    !onlyUnread
-                      ? "text-white"
-                      : "text-[var(--slate)] hover:text-[var(--ink)]"
-                  }`}
+                  className="px-3.5 py-1 rounded-full text-xs font-semibold transition"
                   style={
                     !onlyUnread
                       ? {
                           backgroundColor: activeWorkspace.theme.accent,
                           color: activeWorkspace.theme.onAccent,
                         }
-                      : undefined
+                      : { color: "var(--slate)" }
                   }
                 >
                   All
@@ -102,18 +101,14 @@ export function NotificationSheet() {
                 <button
                   type="button"
                   onClick={() => setOnlyUnread(true)}
-                  className={`px-3.5 py-1 rounded-full text-xs font-medium transition ${
-                    onlyUnread
-                      ? "text-white"
-                      : "text-[var(--slate)] hover:text-[var(--ink)]"
-                  }`}
+                  className="px-3.5 py-1 rounded-full text-xs font-semibold transition"
                   style={
                     onlyUnread
                       ? {
                           backgroundColor: activeWorkspace.theme.accent,
                           color: activeWorkspace.theme.onAccent,
                         }
-                      : undefined
+                      : { color: "var(--slate)" }
                   }
                 >
                   Unread
@@ -129,15 +124,11 @@ export function NotificationSheet() {
               </button>
             </div>
 
-            {/* List */}
-            <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-2.5">
+            <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-2">
               {visible.length === 0 ? (
-                <div className="rounded-[24px] bg-white p-8 text-center border border-black/[0.04]">
-                  <p className="font-outfit font-semibold text-base text-[var(--ink)]">
-                    All caught up
-                  </p>
-                  <p className="text-xs text-[var(--slate)] mt-1">
-                    No notifications matching this workspace filter.
+                <div className="rounded-[22px] bg-white p-6 text-center border border-black/[0.04]">
+                  <p className="font-outfit font-semibold text-sm text-[var(--ink)]">
+                    No notifications
                   </p>
                 </div>
               ) : (
@@ -148,24 +139,20 @@ export function NotificationSheet() {
                       key={n.id}
                       type="button"
                       onClick={() => handleOpenNotif(n)}
-                      className={`w-full text-left rounded-[22px] p-4 transition border ${
+                      className={`w-full text-left rounded-[20px] p-3.5 transition border ${
                         n.unread
-                          ? "bg-white border-black/[0.07] shadow-sm"
-                          : "bg-white/65 border-black/[0.03]"
+                          ? "bg-white border-black/[0.07] shadow-xs"
+                          : "bg-white/60 border-black/[0.03]"
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <div className="flex items-center justify-between gap-2 mb-1">
                         <span
-                          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold"
                           style={{
                             backgroundColor: biz.theme.soft,
                             color: biz.theme.badgeText,
                           }}
                         >
-                          <span
-                            className="w-1.5 h-1.5 rounded-full"
-                            style={{ backgroundColor: biz.theme.accent }}
-                          />
                           {biz.shortName}
                         </span>
                         <div className="flex items-center gap-1.5">
@@ -180,15 +167,9 @@ export function NotificationSheet() {
                           )}
                         </div>
                       </div>
-                      <p className="font-outfit font-semibold text-sm text-[var(--ink)] leading-snug">
+                      <p className="font-outfit font-semibold text-[13.5px] text-[var(--ink)] leading-snug">
                         {n.title}
                       </p>
-                      <p className="text-xs text-[var(--slate)] mt-1 leading-relaxed">
-                        {n.body}
-                      </p>
-                      <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--ink)]/75">
-                        Open in {n.targetTab.charAt(0).toUpperCase() + n.targetTab.slice(1)} →
-                      </span>
                     </button>
                   );
                 })

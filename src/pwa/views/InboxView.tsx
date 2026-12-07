@@ -5,9 +5,12 @@ import { AnimatePresence, motion } from "motion/react";
 import { usePwa } from "../context";
 import { InboxChannel, InboxThread } from "../types";
 
-const CHANNEL_FILTERS: { id: "all" | "website" | "email" | "external"; label: string }[] = [
+const CHANNEL_FILTERS: {
+  id: "all" | "website" | "email" | "external";
+  label: string;
+}[] = [
   { id: "all", label: "All" },
-  { id: "website", label: "Web & Chat" },
+  { id: "website", label: "Website" },
   { id: "email", label: "Email" },
   { id: "external", label: "Google / SMS" },
 ];
@@ -15,15 +18,15 @@ const CHANNEL_FILTERS: { id: "all" | "website" | "email" | "external"; label: st
 function channelBadgeLabel(ch: InboxChannel): string {
   switch (ch) {
     case "website_chat":
-      return "Ask an Arborist Chat";
+      return "Web Chat";
     case "website_quote":
-      return "Website Quote Form";
+      return "Quote Form";
     case "email":
-      return "Synced Email";
+      return "Email";
     case "google_business":
-      return "Google Business";
+      return "Google";
     case "sms":
-      return "Direct SMS";
+      return "SMS";
   }
 }
 
@@ -38,9 +41,6 @@ export function InboxView() {
     convertThreadToTicket,
     accounts,
     toggleAccountConnection,
-    syncAllExternalSources,
-    isSyncing,
-    lastGlobalSyncLabel,
     getBusinessById,
   } = usePwa();
 
@@ -55,7 +55,7 @@ export function InboxView() {
 
   const triggerToast = (msg: string) => {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 2600);
+    setTimeout(() => setToastMsg(null), 2400);
   };
 
   const filteredThreads = useMemo(() => {
@@ -99,83 +99,50 @@ export function InboxView() {
     if (!activeThread || !replyText.trim()) return;
     replyToThread(activeThread.id, replyText);
     setReplyText("");
-    triggerToast("Reply sent via connected account");
+    triggerToast("Reply sent");
   };
 
   const connectedCount = accounts.filter((a) => a.connected).length;
 
   return (
-    <div className="space-y-4">
-      {/* Toast Feedback */}
+    <div className="space-y-3.5">
       <AnimatePresence>
         {toastMsg && (
           <motion.div
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
-            className="fixed top-16 inset-x-0 z-50 mx-auto w-fit max-w-[90vw] rounded-full px-4 py-2 text-xs font-semibold shadow-lg"
-            style={{
-              backgroundColor: activeWorkspace.theme.dark,
-              color: "#ffffff",
-            }}
+            className="fixed top-16 inset-x-0 z-50 mx-auto w-fit max-w-[90vw] rounded-full px-4 py-2 text-xs font-semibold shadow-md border border-black/[0.06] bg-white text-[var(--ink)]"
           >
             {toastMsg}
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Header & Connected Accounts Card */}
-      <section className="rounded-[26px] bg-white p-4 shadow-[0_8px_28px_rgba(20,39,28,0.04)] border border-black/[0.04] space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--slate)] font-semibold">
-              Unified Multi-Channel
-            </p>
-            <h1 className="font-outfit text-xl font-semibold text-[var(--ink)]">
-              {activeWorkspace.shortName} Inbox
-            </h1>
-          </div>
+      {/* Clean Header & Search */}
+      <section className="rounded-[24px] bg-white p-3.5 shadow-[0_6px_22px_rgba(20,39,28,0.04)] border border-black/[0.04] space-y-2.5">
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <h1 className="font-outfit text-lg font-semibold text-[var(--ink)]">
+            Inbox
+          </h1>
 
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={syncAllExternalSources}
-              className="h-9 px-3 rounded-full bg-[#f6f5f0] hover:bg-black/[0.06] text-xs font-semibold text-[var(--ink)] inline-flex items-center gap-1.5 transition"
-            >
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                className={isSyncing ? "animate-spin" : ""}
-              >
-                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
-                <path d="M21 3v5h-5" />
-              </svg>
-              <span>{isSyncing ? "Syncing..." : "Sync"}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setAccountsSheetOpen(true)}
-              className="h-9 px-3 rounded-full text-xs font-semibold inline-flex items-center gap-1.5"
-              style={{
-                backgroundColor: activeWorkspace.theme.soft,
-                color: activeWorkspace.theme.badgeText,
-              }}
-            >
-              <span
-                className="w-2 h-2 rounded-full"
-                style={{ backgroundColor: activeWorkspace.theme.accent }}
-              />
-              <span>{connectedCount} Sources</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setAccountsSheetOpen(true)}
+            className="h-8 px-3 rounded-full text-xs font-semibold inline-flex items-center gap-1.5"
+            style={{
+              backgroundColor: activeWorkspace.theme.soft,
+              color: activeWorkspace.theme.badgeText,
+            }}
+          >
+            <span
+              className="w-2 h-2 rounded-full"
+              style={{ backgroundColor: activeWorkspace.theme.accent }}
+            />
+            <span>{connectedCount} Accounts</span>
+          </button>
         </div>
 
-        {/* Search Input */}
         <div className="relative">
           <svg
             width="15"
@@ -193,18 +160,14 @@ export function InboxView() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search website leads, emails, suburbs..."
-            className="w-full rounded-2xl bg-[#f6f5f0] pl-9 pr-3.5 py-2.5 text-xs text-[var(--ink)] placeholder:text-[var(--slate)]/70 focus:outline-none"
+            placeholder="Search messages..."
+            className="w-full rounded-2xl bg-[#f6f5f0] pl-9 pr-3.5 py-2 text-xs text-[var(--ink)] placeholder:text-[var(--slate)]/70 focus:outline-none"
           />
         </div>
-
-        <p className="text-[11px] text-[var(--slate)]">
-          {lastGlobalSyncLabel} · Website Chat, Quote Forms, Gmail &amp; Google Business
-        </p>
       </section>
 
       {/* Channel Filter Pills */}
-      <div className="rounded-full bg-white p-1 border border-black/[0.05] shadow-xs flex items-center gap-1">
+      <div className="rounded-full bg-white p-1 border border-black/[0.05] flex items-center gap-1">
         {CHANNEL_FILTERS.map((ch) => {
           const active = channelTab === ch.id;
           return (
@@ -230,15 +193,12 @@ export function InboxView() {
         })}
       </div>
 
-      {/* Thread List */}
-      <section className="space-y-2.5">
+      {/* Clean Minimal Thread List */}
+      <section className="space-y-2">
         {filteredThreads.length === 0 ? (
-          <div className="rounded-[24px] bg-white p-8 text-center border border-black/[0.04]">
-            <p className="font-outfit font-semibold text-[var(--ink)]">
-              Inbox clear
-            </p>
-            <p className="text-xs text-[var(--slate)] mt-1">
-              No messages match this channel or workspace filter.
+          <div className="rounded-[22px] bg-white p-6 text-center border border-black/[0.04]">
+            <p className="font-outfit font-semibold text-sm text-[var(--ink)]">
+              No messages
             </p>
           </div>
         ) : (
@@ -249,10 +209,10 @@ export function InboxView() {
                 key={t.id}
                 type="button"
                 onClick={() => openThread(t)}
-                className={`w-full text-left rounded-[24px] p-4 transition border ${
+                className={`w-full text-left rounded-[22px] p-3.5 transition border ${
                   t.unread
-                    ? "bg-white border-black/[0.08] shadow-[0_8px_24px_rgba(20,39,28,0.05)]"
-                    : "bg-white/80 border-black/[0.04]"
+                    ? "bg-white border-black/[0.07] shadow-[0_4px_18px_rgba(20,39,28,0.04)]"
+                    : "bg-white/70 border-black/[0.03]"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -264,7 +224,7 @@ export function InboxView() {
                       />
                     )}
                     <span
-                      className="px-2.5 py-0.5 rounded-full text-[10px] font-bold truncate"
+                      className="px-2 py-0.5 rounded-full text-[10px] font-bold truncate"
                       style={{
                         backgroundColor: biz.theme.soft,
                         color: biz.theme.badgeText,
@@ -274,15 +234,18 @@ export function InboxView() {
                         ? `${biz.shortName} · ${channelBadgeLabel(t.channel)}`
                         : channelBadgeLabel(t.channel)}
                     </span>
+                    <span className="text-[11px] text-[var(--slate)] truncate">
+                      {t.suburb}
+                    </span>
                   </div>
                   <span className="text-[11px] text-[var(--slate)] shrink-0">
                     {t.timestamp}
                   </span>
                 </div>
 
-                <div className="mt-2 flex items-baseline justify-between gap-2">
+                <div className="mt-1.5 flex items-baseline justify-between gap-2">
                   <p
-                    className={`font-outfit text-[15px] truncate ${
+                    className={`font-outfit text-[14.5px] truncate ${
                       t.unread
                         ? "font-bold text-[var(--ink)]"
                         : "font-semibold text-[var(--ink)]/85"
@@ -297,29 +260,16 @@ export function InboxView() {
                   )}
                 </div>
 
-                <p className="text-xs font-semibold text-[var(--ink)]/90 mt-0.5 truncate">
+                <p className="text-xs text-[var(--slate)] mt-0.5 truncate">
                   {t.subject}
                 </p>
-                <p className="text-xs text-[var(--slate)] mt-1 line-clamp-2 leading-relaxed">
-                  {t.preview}
-                </p>
-
-                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--slate)]">
-                  <span>📍 {t.suburb}</span>
-                  {t.attachments && t.attachments.length > 0 && (
-                    <span className="px-2 py-0.5 rounded-md bg-[#f4f3ed] font-medium">
-                      📎 {t.attachments.length} file
-                      {t.attachments.length > 1 ? "s" : ""}
-                    </span>
-                  )}
-                </div>
               </button>
             );
           })
         )}
       </section>
 
-      {/* Thread Conversation Sheet */}
+      {/* Thread Conversation Sheet (Light Mode) */}
       <AnimatePresence>
         {activeThread && (
           <div className="fixed inset-0 z-50 flex items-end justify-center">
@@ -330,7 +280,7 @@ export function InboxView() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelectedId(null)}
-              className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-black/25 backdrop-blur-[2px]"
             />
 
             <motion.div
@@ -338,26 +288,26 @@ export function InboxView() {
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 28, stiffness: 320 }}
-              className="relative z-10 w-full max-w-[460px] max-h-[88dvh] flex flex-col rounded-t-[32px] bg-[#f6f5f0] shadow-2xl"
+              className="relative z-10 w-full max-w-[460px] max-h-[86dvh] flex flex-col rounded-t-[32px] bg-[#f8f7f3] shadow-2xl"
               style={{
                 paddingBottom: "max(1rem, env(safe-area-inset-bottom))",
               }}
             >
-              {/* Header */}
               <div className="p-5 pb-3.5 bg-white rounded-t-[32px] border-b border-black/[0.06]">
-                <div className="w-10 h-1 rounded-full bg-black/15 mx-auto -mt-1 mb-3" />
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <span
                       className="inline-block px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold"
                       style={{
-                        backgroundColor: getBusinessById(activeThread.businessId)
-                          .theme.soft,
+                        backgroundColor: getBusinessById(
+                          activeThread.businessId
+                        ).theme.soft,
                         color: getBusinessById(activeThread.businessId).theme
                           .badgeText,
                       }}
                     >
-                      {activeThread.accountLabel}
+                      {channelBadgeLabel(activeThread.channel)} ·{" "}
+                      {activeThread.suburb}
                     </span>
                     <h3 className="font-outfit font-semibold text-base text-[var(--ink)] mt-1 leading-snug">
                       {activeThread.subject}
@@ -375,51 +325,55 @@ export function InboxView() {
                   </button>
                 </div>
 
-                {/* 1-Tap Actions: Convert to Job or Ticket */}
                 <div className="mt-3 flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => {
                       convertThreadToJob(activeThread);
-                      triggerToast("Added to Calendar & Today's Jobs");
+                      triggerToast("Added to Calendar");
                     }}
-                    className="flex-1 py-2 px-3 rounded-full text-xs font-semibold bg-[#f4f3ed] hover:bg-black/[0.07] text-[var(--ink)] transition"
+                    className="flex-1 py-2 px-3 rounded-full text-xs font-semibold bg-[#f4f3ed] hover:bg-black/[0.06] text-[var(--ink)] transition"
                   >
-                    + Convert to Job
+                    + Add to Calendar
                   </button>
                   <button
                     type="button"
                     onClick={() => {
                       convertThreadToTicket(activeThread);
-                      triggerToast("Created field ticket in Team & Tickets");
+                      triggerToast("Ticket created");
                     }}
-                    className="flex-1 py-2 px-3 rounded-full text-xs font-semibold bg-[#f4f3ed] hover:bg-black/[0.07] text-[var(--ink)] transition"
+                    className="flex-1 py-2 px-3 rounded-full text-xs font-semibold bg-[#f4f3ed] hover:bg-black/[0.06] text-[var(--ink)] transition"
                   >
                     + Create Ticket
                   </button>
                 </div>
               </div>
 
-              {/* Messages */}
-              <div className="flex-1 overflow-y-auto p-4 space-y-3">
+              <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
                 {activeThread.messages.map((m) => {
                   const isTeam = m.sender === "team";
                   return (
                     <div
                       key={m.id}
-                      className={`rounded-2xl p-3.5 max-w-[90%] ${
+                      className={`rounded-2xl p-3.5 max-w-[90%] border ${
                         isTeam
-                          ? "ml-auto text-white"
-                          : "bg-white border border-black/[0.05] text-[var(--ink)]"
+                          ? "ml-auto"
+                          : "bg-white border-black/[0.05] text-[var(--ink)]"
                       }`}
                       style={
                         isTeam
-                          ? { backgroundColor: activeWorkspace.theme.dark }
+                          ? {
+                              backgroundColor: activeWorkspace.theme.soft,
+                              borderColor: activeWorkspace.theme.softBorder,
+                              color: "var(--ink)",
+                            }
                           : undefined
                       }
                     >
-                      <div className="flex items-center justify-between gap-3 text-[10.5px] opacity-70 mb-1">
-                        <span className="font-semibold">{m.authorName}</span>
+                      <div className="flex items-center justify-between gap-3 text-[10.5px] text-[var(--slate)] mb-1">
+                        <span className="font-semibold text-[var(--ink)]">
+                          {m.authorName}
+                        </span>
                         <span>{m.timestamp}</span>
                       </div>
                       <p className="text-xs leading-relaxed">{m.body}</p>
@@ -427,26 +381,21 @@ export function InboxView() {
                   );
                 })}
 
-                {activeThread.attachments && activeThread.attachments.length > 0 && (
-                  <div className="rounded-2xl bg-white p-3 border border-black/[0.05]">
-                    <p className="text-[11px] font-semibold text-[var(--slate)] mb-1.5">
-                      Attachments
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
+                {activeThread.attachments &&
+                  activeThread.attachments.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-1">
                       {activeThread.attachments.map((file) => (
                         <span
                           key={file}
-                          className="px-2.5 py-1 rounded-xl bg-[#f6f5f0] text-[11px] font-medium text-[var(--ink)]"
+                          className="px-2.5 py-1 rounded-xl bg-white border border-black/[0.05] text-[11px] font-medium text-[var(--ink)]"
                         >
                           📎 {file}
                         </span>
                       ))}
                     </div>
-                  </div>
-                )}
+                  )}
               </div>
 
-              {/* Reply Composer */}
               <form
                 onSubmit={handleSendReply}
                 className="px-4 pt-2 flex items-center gap-2"
@@ -455,14 +404,12 @@ export function InboxView() {
                   type="text"
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
-                  placeholder={`Reply as ${
-                    getBusinessById(activeThread.businessId).name
-                  }...`}
+                  placeholder="Write a reply..."
                   className="flex-1 rounded-full bg-white border border-black/10 px-4 py-2.5 text-xs text-[var(--ink)] focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2.5 rounded-full text-xs font-semibold shadow-sm shrink-0"
+                  className="px-4 py-2.5 rounded-full text-xs font-semibold shadow-xs shrink-0"
                   style={{
                     backgroundColor: activeWorkspace.theme.accent,
                     color: activeWorkspace.theme.onAccent,
@@ -476,7 +423,7 @@ export function InboxView() {
         )}
       </AnimatePresence>
 
-      {/* Connected User Accounts Sheet */}
+      {/* Connected Accounts Sheet (Light Mode) */}
       <AnimatePresence>
         {accountsSheetOpen && (
           <div className="fixed inset-0 z-50 flex items-end justify-center">
@@ -487,27 +434,22 @@ export function InboxView() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setAccountsSheetOpen(false)}
-              className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
+              className="fixed inset-0 bg-black/25 backdrop-blur-[2px]"
             />
             <motion.div
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 28, stiffness: 320 }}
-              className="relative z-10 w-full max-w-[460px] rounded-t-[32px] bg-white p-6 shadow-2xl space-y-3.5"
+              className="relative z-10 w-full max-w-[460px] rounded-t-[32px] bg-white p-6 shadow-2xl space-y-3"
               style={{
                 paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))",
               }}
             >
               <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="font-outfit text-lg font-semibold text-[var(--ink)]">
-                    Connected Accounts &amp; Feeds
-                  </h3>
-                  <p className="text-xs text-[var(--slate)]">
-                    Pulls website chats, quote forms, emails &amp; messages
-                  </p>
-                </div>
+                <h3 className="font-outfit text-lg font-semibold text-[var(--ink)]">
+                  Connected Accounts
+                </h3>
                 <button
                   type="button"
                   onClick={() => setAccountsSheetOpen(false)}
@@ -521,14 +463,14 @@ export function InboxView() {
                 {accounts.map((acc) => (
                   <div
                     key={acc.id}
-                    className="rounded-2xl bg-[#f6f5f0] p-3.5 flex items-center justify-between gap-3"
+                    className="rounded-2xl bg-[#f6f5f0] p-3 flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
                       <p className="font-outfit font-semibold text-xs text-[var(--ink)] truncate">
                         {acc.label}
                       </p>
                       <p className="text-[11px] text-[var(--slate)] truncate">
-                        {acc.handle} · {acc.lastSynced}
+                        {acc.handle}
                       </p>
                     </div>
                     <button
@@ -536,13 +478,14 @@ export function InboxView() {
                       onClick={() => toggleAccountConnection(acc.id)}
                       className={`px-3 py-1.5 rounded-full text-[11px] font-semibold shrink-0 transition ${
                         acc.connected
-                          ? "text-white"
+                          ? ""
                           : "bg-white border border-black/10 text-[var(--slate)]"
                       }`}
                       style={
                         acc.connected
                           ? {
-                              backgroundColor: activeWorkspace.theme.dark,
+                              backgroundColor: activeWorkspace.theme.accent,
+                              color: activeWorkspace.theme.onAccent,
                             }
                           : undefined
                       }

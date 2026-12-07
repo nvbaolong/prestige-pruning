@@ -25,7 +25,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   viewportFit: "cover",
-  themeColor: "#14271c",
+  themeColor: "#f6f5f0",
 };
 
 export default function PwaRouteLayout({
