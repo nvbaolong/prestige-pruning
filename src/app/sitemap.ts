@@ -29,6 +29,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    {
+      url: `${BASE_URL}/news`,
+      lastModified: new Date("2026-12-07"),
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${BASE_URL}/home-trees/news`,
+      lastModified: new Date("2026-12-07"),
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${BASE_URL}/arborist-reports/news`,
+      lastModified: new Date("2026-12-07"),
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
   ];
 
   for (const brand of brands) {
